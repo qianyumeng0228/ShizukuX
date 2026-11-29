@@ -1902,8 +1902,10 @@ r37 的工作区在 r36 外观页精简之上继续。先删掉 15 个死资源�
   versionCode 13639 / `ShizukuX 13.6.0.r37`；dropin/standard 证书 `a5451d07…b6767`，
   oppo `a40da80a…bf5dc`。
 - `bc757a76` 已用 `adb install -r` 覆盖安装 dropin 正式包，冷启动截图无崩溃；
-  `logcat -b crash` 为空。服务端仍是旧的 `shizuku_plus_server` 进程，版本卡显示 13.7，
-  说明新 server 二进制尚未通过停服/重启路径加载，需下一轮真机回归确认。
+  `logcat -b crash` 为空。停服确认框已实测；停服后手动从新 APK 的
+  `lib/arm64/libshizuku.so --apk=<base.apk>` 以 root 启动，服务恢复，状态卡仍显示
+  “版本 13.7”——该字段来自 server 侧，不是 manager 的 `13.6.0.r37`。应用内“启动”
+  按钮和无线 ADB 配对路径仍未覆盖，需下一轮真机回归。
 
 ## Key Files Quick Reference
 
