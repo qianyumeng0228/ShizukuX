@@ -285,11 +285,18 @@ object DpDoDirectActivation {
      * 那一支（Dhizuku 讨论 #16）。
      */
     private fun signingKind(context: Context): String = runCatching {
-        val certs = context.packageManager
-            .getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-            .signingInfo
-            ?.apkContentsSigners
-            .orEmpty()
+        val pm = context.packageManager
+        val certs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                .signingInfo
+                ?.apkContentsSigners
+                .orEmpty()
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+                .signatures
+                .orEmpty()
+        }
         if (certs.isEmpty()) return@runCatching "未知（读不到签名）"
         val factory = java.security.cert.CertificateFactory.getInstance("X.509")
         val testKey = certs.any { cert ->

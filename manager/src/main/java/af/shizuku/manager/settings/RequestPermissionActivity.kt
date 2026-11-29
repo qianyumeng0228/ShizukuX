@@ -121,7 +121,7 @@ class RequestPermissionActivity : AppCompatActivity() {
         // launch the dialog naming a *different* package and trick the user into authorizing
         // it. Require the launcher to be the app it claims to be; an unknown launcher (-1,
         // e.g. a PendingIntent) is tolerated so legitimate indirect launches keep working.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val launcherUid = launchedFromUid
             if (launcherUid >= 0 && launcherUid != uid && !isTrustedForwarder(launcherUid)) {
                 Timber.tag(TAG).w("request uid=$uid does not match launcher uid=$launcherUid, rejecting")

@@ -47,10 +47,12 @@ class ShizukuTileService : TileService() {
             isStarting -> getString(R.string.quick_settings_tile_label_starting)
             else -> getString(R.string.quick_settings_tile_label_off)
         }
-        tile.subtitle = when {
-            isRunning -> getString(R.string.quick_settings_tile_subtitle_running)
-            isStarting -> getString(R.string.quick_settings_tile_subtitle_wait)
-            else -> getString(R.string.quick_settings_tile_subtitle_tap_to_start)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            tile.subtitle = when {
+                isRunning -> getString(R.string.quick_settings_tile_subtitle_running)
+                isStarting -> getString(R.string.quick_settings_tile_subtitle_wait)
+                else -> getString(R.string.quick_settings_tile_subtitle_tap_to_start)
+            }
         }
         tile.updateTile()
     }

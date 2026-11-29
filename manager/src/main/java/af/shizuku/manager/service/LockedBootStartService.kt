@@ -110,7 +110,7 @@ class LockedBootStartService : Service() {
         } catch (e: Throwable) {
             // Nothing for the user to act on, and no notification to raise about it: the reason
             // goes in the log, and the start the unlock makes is the retry.
-            Timber.tag(TAG).w("The start before the unlock gave up", e)
+            Timber.tag(TAG).w(e, "The start before the unlock gave up")
         } finally {
             stopSelf()
         }
@@ -132,7 +132,7 @@ class LockedBootStartService : Service() {
     } catch (e: Exception) {
         // ForegroundServiceStartNotAllowedException and the like: an ordinary outcome for a service
         // the platform did not expect to be allowed, and worth knowing about on a device.
-        Timber.tag(TAG).w("Start before the unlock could not enter the foreground", e)
+        Timber.tag(TAG).w(e, "Start before the unlock could not enter the foreground")
         false
     }
 
@@ -167,7 +167,7 @@ class LockedBootStartService : Service() {
                 )
                 true
             } catch (e: Exception) {
-                Timber.tag(TAG).w("Start before the unlock could not start its service", e)
+                Timber.tag(TAG).w(e, "Start before the unlock could not start its service")
                 false
             }
         }

@@ -3,6 +3,7 @@ package af.shizuku.manager.permissionmanager
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -583,7 +584,12 @@ private fun loadPermissions(pm: PackageManager, packageName: String): List<PermI
             val isPriv = name in PRIVILEGED_PERMISSIONS
             val protection = try {
                 val pi = pm.getPermissionInfo(name, 0)
-                pi.protection
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    pi.protection
+                } else {
+                    @Suppress("DEPRECATION")
+                    pi.protectionLevel and PermissionInfo.PROTECTION_MASK_BASE
+                }
             } catch (_: Exception) {
                 // Unknown permission — include if it's in our privileged set, otherwise skip
                 if (isPriv) PermissionInfo.PROTECTION_SIGNATURE else continue

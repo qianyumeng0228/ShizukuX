@@ -49,8 +49,8 @@
         cütləşdirmə kodunu daxil edin</string>
     <string name="dialog_adb_pairing_accessibility_permission">Android 14-də, Paket Quraşdırıcısı
         ilə Shizuku-nu quraşdırmaq/yeniləmək, cütləşmə üçün əlçatanlıq xidmətini aktivləşdirmək üçün
-        tələb olunan ^1 icazəsini ləğv edir.\n\nBunu etmək üçün aşağıdakı ADB əmrini
-        işlədin:\n\n^2\n\nƏmri işlətdikdən sonra cütləşmə prosesinə davam edə bilərsiniz.\n\nQeyd:
+        tələb olunan %1$s icazəsini ləğv edir.\n\nBunu etmək üçün aşağıdakı ADB əmrini
+        işlədin:\n\n%2$s\n\nƏmri işlətdikdən sonra cütləşmə prosesinə davam edə bilərsiniz.\n\nQeyd:
         Shizuku-nu ADB ilə quraşdırmaq/yeniləməklə bunu keçə bilərsiniz.</string>
     <string name="dialog_adb_pairing_accessibility_enable">Zəhmət olmasa, cütləşdirmə prosesini
         başlatmaq üçün əlçatanlıq xidmətini aktiv edin. Bu, Shizukuya cütləşdirmə kodunu aşkar

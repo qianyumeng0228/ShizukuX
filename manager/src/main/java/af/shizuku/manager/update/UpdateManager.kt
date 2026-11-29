@@ -2,10 +2,12 @@ package af.shizuku.manager.update
 import af.shizuku.manager.R
 
 import android.annotation.SuppressLint
+import android.Manifest
 import android.app.DownloadManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -15,6 +17,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.ContextCompat
 import io.sentry.Sentry
 import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.BuildConfig
@@ -484,6 +487,28 @@ class UpdateManager(private val context: Context) {
         NotificationManagerCompat.from(ctx).createNotificationChannel(channel)
     }
 
+    /**
+     * POST_NOTIFICATIONS is a runtime permission on Android 13+. The update flow can run from a
+     * worker/background context with no visible permission prompt, so a missing grant must simply
+     * drop the notification instead of crashing the download. The explicit check keeps lint from
+     * treating the notify() call as an unguarded permission use.
+     */
+    @SuppressLint("MissingPermission")
+    private fun postUpdateNotification(ctx: Context, id: Int, notification: android.app.Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                ctx, Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        try {
+            NotificationManagerCompat.from(ctx).notify(id, notification)
+        } catch (e: SecurityException) {
+            Timber.tag(TAG).w(e, "Notification permission was revoked while posting update")
+        }
+    }
+
     private fun notifyProgress(percent: Int, versionName: String) {
         val ctx = appCtx ?: return
         createNotificationChannel(ctx)
@@ -503,7 +528,7 @@ class UpdateManager(private val context: Context) {
             .setContentIntent(open)
             .setProgress(100, percent, percent == 0)
             .build()
-        NotificationManagerCompat.from(ctx).notify(PROGRESS_NOTIFICATION_ID, notification)
+        postUpdateNotification(ctx, PROGRESS_NOTIFICATION_ID, notification)
     }
 
     // ------------------------------------------------------------------------------------
@@ -568,7 +593,7 @@ class UpdateManager(private val context: Context) {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .build()
-            NotificationManagerCompat.from(ctx).notify(READY_NOTIFICATION_ID, notification)
+            postUpdateNotification(ctx, READY_NOTIFICATION_ID, notification)
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Failed to show downgrade warning")
             notifyError(ctx)
@@ -604,7 +629,7 @@ class UpdateManager(private val context: Context) {
                     pendingIntent
                 )
                 .build()
-            NotificationManagerCompat.from(ctx).notify(READY_NOTIFICATION_ID, notification)
+            postUpdateNotification(ctx, READY_NOTIFICATION_ID, notification)
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Failed to build install notification")
             Sentry.captureException(e)
@@ -621,7 +646,7 @@ class UpdateManager(private val context: Context) {
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(ctx).notify(ERROR_NOTIFICATION_ID, notification)
+        postUpdateNotification(ctx, ERROR_NOTIFICATION_ID, notification)
     }
 
     private fun shareableApkUri(ctx: Context, file: File): Uri {

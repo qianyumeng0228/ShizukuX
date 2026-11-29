@@ -15,6 +15,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationCompat
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.asFlow
 import androidx.work.*
 import java.io.EOFException
@@ -79,7 +80,11 @@ class AdbStartWorker(context: Context, params: WorkerParameters) : CoroutineWork
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.R)
     override suspend fun doWork(): Result {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return Result.failure()
+        }
         // Says which queue this attempt came from. A release build has no Timber, so this is the
         // only place a "did my tap actually expedite the start" question can be answered from.
         android.util.Log.i(

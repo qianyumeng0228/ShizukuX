@@ -17,6 +17,7 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import io.sentry.Breadcrumb
 import io.sentry.Sentry
@@ -328,7 +329,9 @@ class AdbPairingAccessibilityService : AccessibilityService() {
             readAgain.run()
         }
 
-        startPairingIfReady()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            startPairingIfReady()
+        }
     }
 
     /** Scans one window root: drives the active-mode buttons, then finds port and code. */
@@ -398,6 +401,7 @@ class AdbPairingAccessibilityService : AccessibilityService() {
      * dialog whose address cannot be read: the attempt is reported as a failed connection rather
      * than left hanging.
      */
+    @RequiresApi(Build.VERSION_CODES.R)
     private suspend fun discoverPairingEndpoint(
         timeoutMs: Long = PAIRING_DISCOVERY_TIMEOUT_MS
     ): Pair<String, Int>? = withTimeoutOrNull(timeoutMs) {
@@ -417,7 +421,9 @@ class AdbPairingAccessibilityService : AccessibilityService() {
     /** Starts the pairing client once both code and port are known; when only the code is known
      *  (Android 17 dialog hides the address behind "Additional device addresses"), the port is
      *  discovered over mDNS first, the way the notification flow has always found it. */
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun startPairingIfReady() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val currentPort = port
         val currentPassword = password
         if (currentPort == null || currentPassword == null) {

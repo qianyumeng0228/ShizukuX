@@ -117,7 +117,7 @@ class AdvancedSettingsFragment : BaseSettingsFragment() {
                     Toast.makeText(ctx, backupErrorMessage(ctx, R.string.settings_backup_failed_prefix, false, e), Toast.LENGTH_LONG).show()
                 }
             }, onError = { errCode ->
-                Toast.makeText(ctx, ctx.getString(R.string.settings_authentication_failed, errCode), Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.getString(R.string.settings_authentication_failed, errCode.toString()), Toast.LENGTH_SHORT).show()
             }, crypto = BiometricPrompt.CryptoObject(cipher))
         } catch (e: Exception) {
             Toast.makeText(ctx, R.string.settings_backup_operation_failed, Toast.LENGTH_LONG).show()
@@ -168,7 +168,7 @@ class AdvancedSettingsFragment : BaseSettingsFragment() {
                     Toast.makeText(ctx, backupErrorMessage(ctx, R.string.settings_restore_failed_prefix, true, e), Toast.LENGTH_LONG).show()
                 }
             }, onError = { errCode ->
-                Toast.makeText(ctx, ctx.getString(R.string.settings_authentication_failed, errCode), Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.getString(R.string.settings_authentication_failed, errCode.toString()), Toast.LENGTH_SHORT).show()
             }, crypto = BiometricPrompt.CryptoObject(cipher))
         } catch (e: Exception) {
             Toast.makeText(ctx, R.string.settings_restore_operation_failed, Toast.LENGTH_LONG).show()

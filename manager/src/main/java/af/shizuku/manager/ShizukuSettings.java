@@ -10,6 +10,7 @@ import android.provider.Settings;
 import timber.log.Timber;
 import android.text.TextUtils;
 import androidx.annotation.IntDef;
+import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -399,7 +400,7 @@ public class ShizukuSettings {
      * @return MODE_NIGHT_NO / MODE_NIGHT_YES to force a scheme, or -1 when the wallpaper
      *         selection does not force one ("original").
      */
-    @AppCompatDelegate.NightMode
+    @IntRange(from = -1, to = 3)
     public static int getWallpaperForcedNightMode() {
         String theme = getWallpaperTheme();
         if (WALLPAPER_THEME_WHITE_MIKU.equals(theme)) {

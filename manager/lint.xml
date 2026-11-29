@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- ShizukuX ships a deliberately partial translation set: the default locale is the
+         source of truth and Android falls back to it for missing strings. Treat translation
+         parity as a warning instead of failing the build; it is not a runtime defect. -->
+    <issue id="MissingTranslation" severity="warning" />
+    <issue id="ExtraTranslation" severity="warning" />
+
+    <!-- The app is a root/ADB manager and intentionally enumerates every installed package
+         for its app-management and compatibility screens. QUERY_ALL_PACKAGES is part of the
+         product contract, so the manifest declaration carries a tools:ignore with rationale. -->
+</lint>

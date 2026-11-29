@@ -66,7 +66,9 @@ class HomeViewModel(
 
     override fun onCleared() {
         super.onCleared()
-        adbMdns?.stop()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            adbMdns?.stop()
+        }
     }
 
     fun reload() {

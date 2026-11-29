@@ -22,6 +22,7 @@ import af.shizuku.manager.ShizukuSettings.LaunchMethod
 import af.shizuku.manager.starter.Starter
 import af.shizuku.manager.database.ActivityLogManager
 import af.shizuku.manager.utils.EnvironmentUtils
+import af.shizuku.manager.utils.ProcessCompat
 import af.shizuku.manager.utils.ProjectLinks
 import af.shizuku.manager.utils.SettingsPage
 import af.shizuku.manager.utils.ShizukuStateMachine
@@ -417,10 +418,10 @@ object ShizukuReceiverStarter {
         val p = ProcessBuilder(su, "0", "sh", "-c", command)
             .redirectErrorStream(true)
             .start()
-        return if (p.waitFor(timeoutSec, java.util.concurrent.TimeUnit.SECONDS)) {
+        return if (ProcessCompat.waitFor(p, timeoutSec, java.util.concurrent.TimeUnit.SECONDS)) {
             p.exitValue()
         } else {
-            p.destroyForcibly()
+            ProcessCompat.destroy(p)
             -1
         }
     }
@@ -432,7 +433,7 @@ object ShizukuReceiverStarter {
             .redirectErrorStream(true)
             .start()
         val lines = p.inputStream.bufferedReader().use { it.readLines() }
-        p.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)
+        ProcessCompat.waitFor(p, 10, java.util.concurrent.TimeUnit.SECONDS)
         return lines
     }
 

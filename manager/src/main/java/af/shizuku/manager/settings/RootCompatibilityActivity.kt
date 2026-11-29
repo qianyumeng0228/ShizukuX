@@ -346,7 +346,9 @@ class RootCompatibilityActivity : AppBarActivity() {
         }
 
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val item = items[position]
+            val currentPosition = holder.bindingAdapterPosition
+            if (currentPosition == RecyclerView.NO_POSITION) return
+            val item = items[currentPosition]
 
             // Resting alpha: suggested apps that aren't installed are dimmed as a "not installed"
             // cue. Compute it up front so the entrance animation lands on it — animating to a fixed
@@ -356,8 +358,8 @@ class RootCompatibilityActivity : AppBarActivity() {
             // M3E Expressive Animation: Scale and Fade Entrance. Only animate the first time each
             // position scrolls into view — replaying on every bind makes items flash while scrolling.
             holder.itemView.animate().cancel()
-            if (position > lastAnimatedPosition) {
-                lastAnimatedPosition = position
+            if (currentPosition > lastAnimatedPosition) {
+                lastAnimatedPosition = currentPosition
                 holder.itemView.alpha = 0f
                 holder.itemView.scaleX = 0.96f
                 holder.itemView.scaleY = 0.96f

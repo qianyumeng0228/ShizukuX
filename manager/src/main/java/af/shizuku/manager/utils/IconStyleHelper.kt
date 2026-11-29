@@ -1,6 +1,7 @@
 package af.shizuku.manager.utils
 
 import android.content.Context
+import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
@@ -155,6 +156,7 @@ object IconStyleHelper {
      *   pattern (Hct hue-rotation + MaterialColors.harmonize/getColorRoles) rather than a
      *   hand-picked fixed palette - see IconStyleHelper's audit notes.
      */
+    @SuppressLint("RestrictedApi")
     private fun twoToneColors(context: Context, colorMode: ColorMode, seedKey: String?): Pair<Int, Int> {
         return when (colorMode) {
             ColorMode.NONE ->

@@ -48,8 +48,8 @@
         dispozitivul cu cod de asociere”\n- Introduceți codul de asociere în notificare</string>
     <string name="dialog_adb_pairing_accessibility_permission">Pe Android 14,
         instalarea/actualizarea Shizuku cu ajutorul programului de instalare a pachetelor revocă
-        permisiunea ^1, necesară pentru activarea serviciului de accesibilitate pentru
-        asociere.\n\nPentru a o acorda, execută următoarea comandă ADB:\n\n^2\n\nDupă executarea
+        permisiunea %1$s, necesară pentru activarea serviciului de accesibilitate pentru
+        asociere.\n\nPentru a o acorda, execută următoarea comandă ADB:\n\n%2$s\n\nDupă executarea
         comenzii, poți continua procesul de asociere.\n\nNotă: poți ocoli acest lucru
         instalând/actualizând Shizuku cu ADB.</string>
     <string name="dialog_adb_pairing_accessibility_enable">Vă rugăm să activați serviciul de

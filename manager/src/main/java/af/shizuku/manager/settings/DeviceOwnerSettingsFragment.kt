@@ -6,8 +6,10 @@ import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
@@ -98,7 +100,9 @@ class DeviceOwnerSettingsFragment : BaseSettingsFragment() {
 
         findPreference<Preference>("transfer_device_owner")?.setOnPreferenceClickListener {
             val ctx = context ?: return@setOnPreferenceClickListener true
-            showTransferDeviceOwnerDialog(ctx)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                showTransferDeviceOwnerDialog(ctx)
+            }
             true
         }
 
@@ -461,6 +465,7 @@ class DeviceOwnerSettingsFragment : BaseSettingsFragment() {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.P)
     private fun showTransferDeviceOwnerDialog(ctx: Context) {
         if (!isDeviceOwnerActive(ctx)) {
             Toast.makeText(ctx, R.string.dhizuku_transfer_not_owner, Toast.LENGTH_LONG).show()
@@ -508,6 +513,7 @@ class DeviceOwnerSettingsFragment : BaseSettingsFragment() {
             .show()
     }
 
+    @RequiresApi(Build.VERSION_CODES.P)
     private fun confirmTransfer(ctx: Context, label: String, target: android.content.ComponentName) {
         val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         MaterialAlertDialogBuilder(ctx)

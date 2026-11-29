@@ -9,7 +9,7 @@
         <item name="android:windowTranslucentNavigation">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
 
-        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
         <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay</item>
 
@@ -35,7 +35,7 @@
         <item name="android:windowTranslucentNavigation">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
 
-        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
 
         <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay</item>
         

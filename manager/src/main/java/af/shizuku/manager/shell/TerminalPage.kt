@@ -59,7 +59,7 @@ fun buildTerminalPage(
         context.getString(R.string.terminal_tutorial_export_summary, shName, dexName, plusName, suName)
             .toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)
 
-    binding.text2.text = context.getString(R.string.terminal_tutorial_2, shName).toHtml()
+    binding.text2.text = context.getString(R.string.terminal_tutorial_2).toHtml()
     binding.command2.text = context.getString(R.string.terminal_tutorial_copy_command)
     binding.summary2.text =
         context.getString(R.string.terminal_tutorial_copy_summary, shName, plusName, suName).toHtml()

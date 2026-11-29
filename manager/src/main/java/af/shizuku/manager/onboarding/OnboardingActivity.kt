@@ -357,7 +357,9 @@ class OnboardingActivity : AppActivity() {
                 }
                 af.shizuku.manager.utils.SettingsHelper.launchOrHighlightWirelessDebugging(this)
             } catch (e: Exception) {
-                AdbPairDialogFragment().show(supportFragmentManager, null)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    AdbPairDialogFragment().show(supportFragmentManager, null)
+                }
             }
         }
     }

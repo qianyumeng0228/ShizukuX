@@ -213,7 +213,7 @@ class StartWirelessAdbViewHolder(
         }
 
 
-        if (EnvironmentUtils.isTlsSupported()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && EnvironmentUtils.isTlsSupported()) {
             binding.button3.setOnClickListener { v: View ->
                 CustomTabsHelper.launchUrlOrCopy(v.context, Helps.ADB_ANDROID11.get())
             }

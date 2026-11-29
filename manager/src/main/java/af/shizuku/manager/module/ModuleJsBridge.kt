@@ -356,9 +356,12 @@ class ModuleJsBridge(
     }
 
     private fun ensureInside(root: File, file: File) {
-        val rootPath = root.canonicalFile.toPath()
-        val filePath = file.canonicalFile.toPath()
-        require(filePath.startsWith(rootPath)) { "Path escapes module directory." }
+        val rootPath = root.canonicalFile
+        val filePath = file.canonicalFile
+        val rootPrefix = rootPath.path + File.separator
+        require(filePath.path == rootPath.path || filePath.path.startsWith(rootPrefix)) {
+            "Path escapes module directory."
+        }
     }
 
     private fun downloadHttpsToFile(rawUrl: String, outFile: File): Long {

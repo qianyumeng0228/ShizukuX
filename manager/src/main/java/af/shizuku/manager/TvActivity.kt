@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -317,11 +318,12 @@ class TvActivity : AppCompatActivity(), MavericksView {
     @Composable
     private fun TvSettingsContent() {
         val context = LocalContext.current
+        val locale = LocalConfiguration.current.locales[0]
         TvSettingsScreen(
             onNavigateUp = { screen = TvScreen.HOME },
             startOnBoot = ShizukuSettings.getStartOnBoot(context),
             onStartOnBootChange = { ShizukuSettings.setStartOnBoot(context, it) },
-            languageSummary = java.util.Locale.getDefault().getDisplayName(java.util.Locale.getDefault()),
+            languageSummary = locale.getDisplayName(locale),
             onLanguageClick = { /* language selection is phone-settings only for now */ },
             nightSummary = "",
             onNightModeClick = { /* night mode dialog is phone-settings only */ },

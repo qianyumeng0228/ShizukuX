@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PersistableBundle
 import android.provider.Settings
+import androidx.annotation.RequiresApi
 import af.shizuku.manager.admin.DhizukuAdminReceiver
 import af.shizuku.manager.R
 import rikka.shizuku.Shizuku
@@ -208,6 +209,7 @@ object DeviceOwnerHelper {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun getDelegatedScopes(context: Context, packageName: String): List<String> {
         return try {
             dpm(context).getDelegatedScopes(adminComponent(context), packageName)
@@ -216,6 +218,7 @@ object DeviceOwnerHelper {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun setDelegatedScopes(context: Context, packageName: String, scopes: List<String>): Boolean {
         return try {
             dpm(context).setDelegatedScopes(adminComponent(context), packageName, scopes)

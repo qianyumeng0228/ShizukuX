@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.widget.SearchView
@@ -85,6 +86,17 @@ class AppBackupActivity : AppBarActivity() {
         adapter = BackupAdapter()
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (adapter.isInSelectionMode()) {
+                    exitSelectionMode()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
         adapter.onBackupClick = { entry ->
             val safUri = getSafUri()
@@ -646,15 +658,6 @@ class AppBackupActivity : AppBarActivity() {
             .setNegativeButton(android.R.string.cancel, null)
             .create()
             .also { it.show() }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (adapter.isInSelectionMode()) {
-            exitSelectionMode()
-        } else {
-            super.onBackPressed()
-        }
     }
 
     companion object {

@@ -82,9 +82,10 @@ object ModuleValidator {
      * Verifies that [child] resolves canonically inside [root] (symlink-safe containment).
      */
     fun ensureInside(root: java.io.File, child: java.io.File) {
-        val rootPath = root.canonicalFile.toPath()
-        val childPath = child.canonicalFile.toPath()
-        require(childPath.startsWith(rootPath)) {
+        val rootPath = root.canonicalFile
+        val childPath = child.canonicalFile
+        val rootPrefix = rootPath.path + java.io.File.separator
+        require(childPath.path == rootPath.path || childPath.path.startsWith(rootPrefix)) {
             "Unsafe module path: ${child.name}"
         }
     }

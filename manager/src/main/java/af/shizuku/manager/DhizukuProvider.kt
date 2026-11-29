@@ -2,6 +2,8 @@ package af.shizuku.manager
 
 import af.shizuku.manager.admin.DhizukuAdminReceiver
 import af.shizuku.manager.settings.SettingsActivity
+import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.admin.DevicePolicyManager
@@ -10,6 +12,7 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.os.Binder
@@ -241,7 +244,14 @@ class DhizukuProvider : ContentProvider() {
         notifyOwnershipBlocked(ctx)
     }
 
+    @SuppressLint("MissingPermission")
     private fun notifyOwnershipBlocked(ctx: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val manager = NotificationManagerCompat.from(ctx)
         val channel = NotificationChannelCompat.Builder(
             OWNERSHIP_BLOCKED_CHANNEL_ID,

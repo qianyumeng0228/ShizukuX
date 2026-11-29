@@ -572,11 +572,11 @@
     <!-- Service Doctor -->
     <string name="home_service_doctor_title">Run Checks</string>
     <string name="home_service_doctor_summary">Shizuku کو چلنے کے لیے کیا درکار ہے، چیک کریں اور ناکام ہونے والی چیز کی اصلاح حاصل کریں۔</string>
-    <string name="doctor_check_battery">Battery optimization</string>
-    <string name="doctor_check_adb">Wireless debugging</string>
-    <string name="doctor_check_root">Root access</string>
-    <string name="doctor_check_secure_settings">Secure Settings</string>
-    <string name="doctor_check_server">Shizuku server</string>
+    <string name="doctor_check_battery">Battery optimization: %1$s</string>
+    <string name="doctor_check_adb">Wireless debugging: %1$s</string>
+    <string name="doctor_check_root">Root access: %1$s</string>
+    <string name="doctor_check_secure_settings">Secure Settings: %1$s</string>
+    <string name="doctor_check_server">Shizuku server: %1$s</string>
     <string name="doctor_status_ok">ٹھیک ہے</string>
     <string name="doctor_status_running">چل رہا ہے</string>
     <string name="doctor_status_stopped">بند ہے</string>

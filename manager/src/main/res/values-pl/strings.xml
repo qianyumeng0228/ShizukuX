@@ -48,8 +48,8 @@
         kodu parowania”\n- Wprowadź kod parowania w powiadomieniu</string>
     <string name="dialog_adb_pairing_accessibility_permission">W systemie Android 14
         instalacja/aktualizacja programu Shizuku za pomocą instalatora pakietów powoduje cofnięcie
-        uprawnienia ^1, które jest wymagane do włączenia usługi ułatwień dostępu w celu
-        parowania.\n\nAby je przyznać, uruchom następujące polecenie ADB:\n\n^2\n\nPo uruchomieniu
+        uprawnienia %1$s, które jest wymagane do włączenia usługi ułatwień dostępu w celu
+        parowania.\n\nAby je przyznać, uruchom następujące polecenie ADB:\n\n%2$s\n\nPo uruchomieniu
         polecenia możesz kontynuować proces parowania.\n\nUwaga: możesz ominąć ten problem,
         instalując/aktualizując program Shizuku za pomocą programu ADB.</string>
     <string name="dialog_adb_pairing_accessibility_enable">Włącz usługę ułatwień dostępu, aby

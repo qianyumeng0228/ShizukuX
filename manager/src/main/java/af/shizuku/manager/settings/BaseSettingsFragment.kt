@@ -1,5 +1,6 @@
 package af.shizuku.manager.settings
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
@@ -95,6 +96,7 @@ abstract class BaseSettingsFragment : PreferenceFragmentCompat() {
 
     open fun getTitle(): CharSequence? = null
 
+    @SuppressLint("RestrictedApi")
     override fun onResume() {
         super.onResume()
 

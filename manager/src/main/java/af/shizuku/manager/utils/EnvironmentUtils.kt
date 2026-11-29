@@ -126,9 +126,9 @@ object EnvironmentUtils {
     private fun probeSuAccess(): Boolean {
         return try {
             val p = ProcessBuilder("su", "-c", "id").redirectErrorStream(true).start()
-            val granted = p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS) && p.inputStream
-                .bufferedReader().use { it.readText().contains("uid=0") }
-            if (!granted && p.isAlive) p.destroyForcibly()
+            val granted = ProcessCompat.waitFor(p, 2, java.util.concurrent.TimeUnit.SECONDS) &&
+                p.inputStream.bufferedReader().use { it.readText().contains("uid=0") }
+            if (!granted && ProcessCompat.isAlive(p)) ProcessCompat.destroy(p)
             granted
         } catch (_: Exception) {
             false

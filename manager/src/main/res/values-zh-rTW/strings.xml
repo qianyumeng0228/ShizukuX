@@ -39,7 +39,7 @@
     <string name="dialog_adb_pairing_message">請開始配對，請執行以下步驟：\n- 導覽至「開發者選項」\n- 啟用「USB 除錯」與「無線除錯」\n-
         點選「無線除錯」的左側\n- 點擊「配對裝置與配對碼的裝置」\n- 在通知中輸入配對代碼</string>
     <string name="dialog_adb_pairing_accessibility_permission">在 Android 14，使用套件安裝器安裝或更新 Shizuku
-        會取消用於開啟無障礙服務配對的 ^1 權限。\n\n透過運行下面的 ADB 指令重新授權：\n\n^2\n\n運行指令之後，你可以繼續配對程序。\n\n備註：你可以透過 ADB 安裝
+        會取消用於開啟無障礙服務配對的 %1$s 權限。\n\n透過運行下面的 ADB 指令重新授權：\n\n%2$s\n\n運行指令之後，你可以繼續配對程序。\n\n備註：你可以透過 ADB 安裝
         Shizuku 繞過此限制。</string>
     <string name="dialog_adb_pairing_accessibility_permission_template">Android 會阻止從應用程式商店之外安裝的應用開啟此開關。允許 ^1 應用程式操作即可開啟無障礙服務。無障礙清單會將其顯示為「受限設定控制」。\n\n開啟應用程式資訊並從選單中選擇「允許受限設定」，或在電腦上執行：\n\n^2\n\n兩種方式擇一即可，之後開關即可正常運作。</string>
     <string name="dialog_adb_pairing_accessibility_enable">

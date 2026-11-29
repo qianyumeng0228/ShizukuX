@@ -51,8 +51,8 @@
         pagpapares\"\n- Ipasok ang code ng pagpapares sa abiso</string>
     <string name="dialog_adb_pairing_accessibility_permission">Sa Android 14, ang
         pag-install/pag-update ng Shizuku gamit ang Package Installer ay nagpapawalang-bisa sa
-        pahintulot na ^1, na kinakailangan upang paganahin ang serbisyo ng accessibility para sa
-        pagpapares.\n\nPara ibigay ito, patakbuhin ang sumusunod na utos ng ADB:\n\n^2\n\nPagkatapos
+        pahintulot na %1$s, na kinakailangan upang paganahin ang serbisyo ng accessibility para sa
+        pagpapares.\n\nPara ibigay ito, patakbuhin ang sumusunod na utos ng ADB:\n\n%2$s\n\nPagkatapos
         patakbuhin ang utos, maaari ka nang magpatuloy sa proseso ng pagpapares.\n\nPaalala: maaari
         mo itong iwasan sa pamamagitan ng pag-install/pag-update ng Shizuku gamit ang ADB.</string>
     <string name="dialog_adb_pairing_accessibility_enable">Mangyaring paganahin ang serbisyo ng

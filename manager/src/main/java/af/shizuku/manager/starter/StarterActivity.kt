@@ -20,6 +20,7 @@ import af.shizuku.manager.settings.DeviceOwnerHelper
 import af.shizuku.manager.utils.EnvironmentUtils
 import af.shizuku.manager.utils.HapticUtils
 import af.shizuku.manager.utils.IconStyleHelper
+import af.shizuku.manager.utils.ProcessCompat
 import af.shizuku.manager.utils.SettingsPage
 import af.shizuku.manager.utils.ShizukuStateMachine
 import android.Manifest.permission.WRITE_SECURE_SETTINGS
@@ -110,7 +111,9 @@ class StarterActivity : AppBarActivity() {
                 viewModel.onPairingSucceeded(port)
             } else if (intent.action == AdbPairingAccessibilityService.ACTION_AUTO_PAIRING_FAILED) {
                 Timber.tag("StarterActivity").w("Auto pairing failed; falling back to manual pairing")
-                viewModel.fallbackToManualPairing()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    viewModel.fallbackToManualPairing()
+                }
             } else if (intent.action == AdbPairingAccessibilityService.ACTION_AUTO_WIRELESS_ENABLED) {
                 Timber.tag("StarterActivity").i("Wireless debugging enabled by assistant; retrying")
                 viewModel.continueAfterSetup()
@@ -666,7 +669,9 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
                     sendAutoPairingRequest()
                 } else {
                     Timber.tag("StarterActivity").w("Auto pairing not acknowledged in time; falling back to manual")
-                    fallbackToManualPairing()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        fallbackToManualPairing()
+                    }
                 }
             }
         }
@@ -895,7 +900,9 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
                         needsUserAction = true
                     )
                 )
-                startPairingService()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    startPairingService()
+                }
             }
             return
         }
@@ -1017,6 +1024,7 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun discoverAdbPort(): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         // AdbMdns.start() can throw (e.g. SecurityException when local-network permission
         // was revoked after the flow started) — degrade to "no port" instead of crashing.
         return try {
@@ -1164,7 +1172,9 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
                     list[index] = list[index].copy(needsUserAction = true)
                     _steps.value = list
                 }
-                startPairingService()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    startPairingService()
+                }
             }
             return
         }
@@ -1411,9 +1421,9 @@ class ViewModel(application: Application) : AndroidViewModel(application) {
                 drain.isDaemon = true
                 drain.start()
 
-                val finished = process.waitFor(30, java.util.concurrent.TimeUnit.SECONDS)
+                val finished = ProcessCompat.waitFor(process, 30, java.util.concurrent.TimeUnit.SECONDS)
                 if (!finished) {
-                    process.destroy()
+                    ProcessCompat.destroy(process)
                     lastError = Exception("Timed out starting with root (strategy: $strategyName, su: $suPath)")
                     continue
                 }

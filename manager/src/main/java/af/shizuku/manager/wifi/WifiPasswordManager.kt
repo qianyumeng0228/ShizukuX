@@ -192,7 +192,11 @@ object WifiPasswordManager {
             2 -> arrayOf<Class<*>>(String::class.java, String::class.java)
             else -> arrayOf<Class<*>>(String::class.java)
         }
-        val method = HiddenApiBypass.getDeclaredMethod(service.javaClass, PRIVILEGED, *types)
+        val method = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            HiddenApiBypass.getDeclaredMethod(service.javaClass, PRIVILEGED, *types)
+        } else {
+            service.javaClass.getDeclaredMethod(PRIVILEGED, *types).apply { isAccessible = true }
+        }
         return method.invoke(service, *arguments)
     }
 

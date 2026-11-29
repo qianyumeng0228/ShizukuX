@@ -37,9 +37,13 @@ class CollapsiblePreferenceCategory @JvmOverloads constructor(
     init {
         layoutResource = R.layout.collapsible_preference_category_card
 
-        val a = context.obtainStyledAttributes(attrs, intArrayOf(android.R.attr.defaultValue, R.attr.collapsible))
-        defaultExpanded = a.getBoolean(0, false)
-        collapsible = a.getBoolean(1, true)
+        val a = context.obtainStyledAttributes(attrs, R.styleable.CollapsiblePreferenceCategory)
+        defaultExpanded = a.getBoolean(
+            R.styleable.CollapsiblePreferenceCategory_android_defaultValue, false
+        )
+        collapsible = a.getBoolean(
+            R.styleable.CollapsiblePreferenceCategory_collapsible, true
+        )
         a.recycle()
 
         // A non-collapsible category (e.g. a top-level nav menu) still needs the M3E card-grouping

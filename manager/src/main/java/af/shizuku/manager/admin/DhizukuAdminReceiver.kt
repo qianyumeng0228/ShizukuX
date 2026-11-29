@@ -15,7 +15,9 @@ class DhizukuAdminReceiver : DeviceAdminReceiver() {
         try {
             val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
             val componentName = android.content.ComponentName(context, DhizukuAdminReceiver::class.java)
-            dpm.setBackupServiceEnabled(componentName, true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                dpm.setBackupServiceEnabled(componentName, true)
+            }
         } catch (e: Exception) {
             // Ignored, may not be device owner yet or method not available
         }
@@ -44,7 +46,9 @@ class DhizukuAdminReceiver : DeviceAdminReceiver() {
             val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
             val componentName = android.content.ComponentName(context, DhizukuAdminReceiver::class.java)
             if (dpm.isDeviceOwnerApp(context.packageName)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 dpm.setBackupServiceEnabled(componentName, true)
+            }
             }
         } catch (e: Exception) {
             // Ignored, may not be device owner yet or method not available
