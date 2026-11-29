@@ -1867,6 +1867,44 @@ CMake `.cxx` 暂存、HTML problems report 移动全部报 `IOException: Failed 
 `externalNativeBuild.cmake.buildStagingDirectory` 重定位到 `C:\Users\32818\_sx` 即可构建成功；
 脚本不入库，仅在本地 `-I` 传入。
 
+## 2026-11-29 · r37：lint Error/Fatal 清零与首轮正式包
+
+r37 的工作区在 r36 外观页精简之上继续。先删掉 15 个死资源（447 行），随后把 lint 从
+3285 条（Error 2023 / Fatal 80 / Warning 1171 / Hint 11）压到
+**3135 条（Error 0 / Fatal 0 / Warning 3124 / Hint 11）**。
+
+关键处理：
+
+- **API 24/25 真实兼容缺陷**：新增 `ProcessCompat`，把 `waitFor(timeout)`、`isAlive()`、
+  `destroyForcibly()` 改为轮询 `exitValue()` / `destroy()`，替换 `EnvironmentUtils`、
+  `ShizukuReceiverStarter`、`StarterActivity` 的直接调用，避免 `NoSuchMethodError`。
+- **Android 13+ 通知权限**：`UpdateManager` 与 `DhizukuProvider` 在 `notify()` 前检查
+  `POST_NOTIFICATIONS`，并用 `@SuppressLint` + `SecurityException` 兜底。
+- **API 守卫**：`AdbPairingAccessibilityService`、`AdbStartWorker`、`DeviceOwnerHelper`、
+  `DhizukuAdminReceiver`、`DpDoDirectActivation`、`PermissionManagerScreen`、
+  `RequestPermissionActivity`、`ShizukuTileService`、`StartWirelessAdbViewHolder` 等按
+  API 26/28/30/34 分支；`RequestPermissionActivity.launchedFromUid` 实际是 API 34，
+  原 `>= Q` 条件已改正。
+- **资源与格式串**：补 `CollapsiblePreferenceCategory` styleable、两个 base color、
+  `themes.xml` 的 `tools:targetApi`；32 个语言包的
+  `dialog_adb_pairing_accessibility_permission` 统一为 `%1$s/%2$s`；Urdu/Afrikaans/Arabic
+  的 `doctor_check_*` / 配对串修正；`TerminalPage` 去掉多余格式参数。
+- `AppCompatResource` / `QueryAllPackagesPermission` / `RestrictedApi` 按已知误报或产品前提
+  做带说明的 `tools:ignore` / `@SuppressLint`，没有改运行行为。
+- `manager/lint.xml` 只把 `MissingTranslation` / `ExtraTranslation` 降为 Warning；这两类
+  仍留在报告里，不伪装成已翻译完。
+
+验证与产物：
+
+- `:manager:compileDropinDebugKotlin` 与 `:manager:lintDropinDebug` 均 BUILD SUCCESSFUL。
+- `:manager:assembleDropinRelease` / `:manager:assembleShizukuXRelease` 成功（7m 17s）。
+- 三包：dropin 14,460,355 B、standard 14,460,398 B、oppo-testkey 14,454,768 B；
+  versionCode 13639 / `ShizukuX 13.6.0.r37`；dropin/standard 证书 `a5451d07…b6767`，
+  oppo `a40da80a…bf5dc`。
+- `bc757a76` 已用 `adb install -r` 覆盖安装 dropin 正式包，冷启动截图无崩溃；
+  `logcat -b crash` 为空。服务端仍是旧的 `shizuku_plus_server` 进程，版本卡显示 13.7，
+  说明新 server 二进制尚未通过停服/重启路径加载，需下一轮真机回归确认。
+
 ## Key Files Quick Reference
 
 | Area | File |
