@@ -19,7 +19,9 @@ rewrites a GitHub asset to its COS basename before trying the old mirrors, so
 even a stale catalog still gets the domestic copy on a second refresh.
 
 Run manually:
-    python ops/store-sync/sync_store.py --upload
+    python ops/store-sync/sync_store.py --no-upload
+    python ops/store-sync/sync_store.py --uploader rclone \
+        --rclone-remote cos:shizukux-updates-1442128143 --upload
 
 The workflow in .github/workflows/sync-store.yml runs it every six hours and
 on demand.  Credentials come from the same COS_* repository secrets used by
