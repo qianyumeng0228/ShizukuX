@@ -30,6 +30,7 @@ object ModuleStoreClient {
     private const val RAW_BASE = "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH"
     private const val JS_BASE = "https://cdn.jsdelivr.net/gh/$OWNER/$REPO@$BRANCH"
     private const val GH_PROXY = "https://gh-proxy.com/"
+    private const val COS_BASE = "https://cos.shizukux.xyz/store"
 
     const val MAX_ZIP_BYTES = 32L * 1024L * 1024L
     private const val CONNECT_TIMEOUT_MS = 15_000
@@ -50,6 +51,11 @@ object ModuleStoreClient {
     data class Source(val name: String, val host: String, val indexUrl: String)
 
     val sources: List<Source> = listOf(
+        Source(
+            name = "腾讯云 COS 国内源",
+            host = "cos.shizukux.xyz",
+            indexUrl = "$COS_BASE/modules.json"
+        ),
         Source(
             name = "gh-proxy mirror",
             host = "gh-proxy.com",
@@ -185,21 +191,39 @@ object ModuleStoreClient {
     }
 
     /**
-     * Expands one catalog URL into reachable candidates: an official jsDelivr link is first
-     * rewritten to its raw path (the proxy cannot serve the CDN form), then the proxy is tried
-     * before the direct URL so a mainland network still gets the package.
+     * Expands one catalog URL into reachable candidates: the domestic COS copy is
+     * tried first, then an official jsDelivr link is rewritten to its raw path
+     * (the proxy cannot serve the CDN form), then the proxy before the direct
+     * URL. A mainland network without a proxy therefore still gets the package
+     * even when every GitHub host is reset.
      */
     private fun expandCandidates(url: String): List<String> {
         val rawUrl = when {
             url.startsWith("$JS_BASE/") -> "$RAW_BASE/" + url.removePrefix("$JS_BASE/")
             else -> url
         }
-        return when {
-            rawUrl.startsWith("https://raw.githubusercontent.com/") ||
-                rawUrl.startsWith("https://github.com/") ->
-                listOf(GH_PROXY + rawUrl, rawUrl)
-            else -> listOf(rawUrl)
-        }
+        return buildList {
+            cosCandidate(rawUrl)?.let { add(it) }
+            when {
+                rawUrl.startsWith("https://raw.githubusercontent.com/") ||
+                    rawUrl.startsWith("https://github.com/") -> {
+                    add(GH_PROXY + rawUrl)
+                    add(rawUrl)
+                }
+                else -> add(rawUrl)
+            }
+        }.distinct()
+    }
+
+    /**
+     * Mirrored packages keep their original file name under `store/modules/`.
+     * Catalogs served by COS already point there; this also maps a GitHub or
+     * jsDelivr URL from a stale catalog onto the domestic copy.
+     */
+    private fun cosCandidate(url: String): String? {
+        val name = url.substringBefore('?').substringAfterLast('/')
+        if (!name.endsWith(".zip", ignoreCase = true)) return null
+        return "$COS_BASE/modules/$name"
     }
 
     private fun verify(entry: ModuleStoreEntry, file: File) {

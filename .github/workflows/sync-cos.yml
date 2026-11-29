@@ -109,7 +109,7 @@ jobs:
             gh release download "$tag" --repo "${{ github.repository }}" --dir /tmp/ref --clobber 2>/dev/null || true
           done < /tmp/tags.txt
           find /tmp/ref -maxdepth 1 -type f -printf '%f\n' 2>/dev/null | sort > /tmp/declared.txt
-          coscmd list | grep -oP '[A-Za-z0-9._-]+\.apk$' | sort > /tmp/cos.txt
+          coscmd list | grep -v '^store/' | grep -oP '[A-Za-z0-9._-]+\.apk$' | sort > /tmp/cos.txt
           comm -23 /tmp/cos.txt /tmp/declared.txt > /tmp/orphans.txt
           while read -r obj; do
             [ -n "$obj" ] || continue

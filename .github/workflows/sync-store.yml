@@ -1,0 +1,88 @@
+name: Sync Store to Tencent COS
+
+on:
+  schedule:
+    # Every six hours; store repositories are separate and cannot trigger this
+    # workflow directly, so a short poll keeps the domestic mirror fresh.
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Mirror catalogs and packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout ShizukuX
+        uses: actions/checkout@v4
+
+      - name: Clone store repositories
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/qianyumeng0228/shizukux-modules.git .store-sync-work/shizukux-modules
+          git clone --depth 1 https://github.com/qianyumeng0228/shizukux-apps.git .store-sync-work/shizukux-apps
+
+      - name: Install rclone
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+
+      - name: Configure Tencent COS
+        env:
+          COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          COS_SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}
+          COS_REGION: ${{ secrets.COS_REGION }}
+        run: |
+          set -euo pipefail
+          test -n "$COS_SECRET_ID" && test -n "$COS_SECRET_KEY" && test -n "$COS_REGION"
+          mkdir -p "$HOME/.config/rclone"
+          cat > "$HOME/.config/rclone/rclone.conf" <<EOF
+          [cos]
+          type = s3
+          provider = TencentCOS
+          access_key_id = ${COS_SECRET_ID}
+          secret_access_key = ${COS_SECRET_KEY}
+          endpoint = https://cos.${COS_REGION}.myqcloud.com
+          EOF
+          chmod 600 "$HOME/.config/rclone/rclone.conf"
+          rclone lsd cos: >/dev/null
+
+      - name: Mirror and upload
+        env:
+          COS_BUCKET: ${{ secrets.COS_BUCKET }}
+        run: |
+          set -euo pipefail
+          test -n "$COS_BUCKET"
+          python ops/store-sync/sync_store.py \
+            --modules-dir .store-sync-work/shizukux-modules \
+            --apps-dir .store-sync-work/shizukux-apps \
+            --work-dir .store-sync-work \
+            --uploader rclone \
+            --rclone-remote "cos:${COS_BUCKET}" \
+            --upload
+
+      - name: Verify domestic endpoints
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import urllib.request
+          base = "https://cos.shizukux.xyz/store"
+          for name, key in (("modules.json", "modules"), ("community.json", "modules"), ("apps.json", "apps")):
+              with urllib.request.urlopen(f"{base}/{name}?t=verify", timeout=30) as response:
+                  data = json.load(response)
+              assert len(data[key]) > 0, f"{name} is empty"
+              print(f"{name}: {len(data[key])} entries")
+          with urllib.request.urlopen(f"{base}/modules/shizukux.recorder-1.0.3.zip", timeout=30) as response:
+              assert response.status == 200
+              assert response.read(2) == b"PK"
+          print("COS store endpoints OK")
+          PY
