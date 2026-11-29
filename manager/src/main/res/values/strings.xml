@@ -12,17 +12,10 @@
     <string name="translation_url">https://github.com/qianyumeng0228/ShizukuX</string>
 
     <!-- UI Settings - Expressive -->
-    <string name="settings_expressive_title">Expressive Design (M3E)</string>
-    <string name="settings_expressive_shapes">Expressive Icon Shapes</string>
-    <string name="settings_expressive_shapes_summary">Use asymmetrical leaf and droplet shapes for icons</string>
     <string name="settings_expressive_animations">Elastic Animations</string>
     <string name="settings_expressive_animations_summary">Enable M3 elastic predictive back and drag scaling</string>
     <string name="settings_haptic_feedback">Haptic Feedback</string>
     <string name="settings_haptic_feedback_summary">Vibrate on taps and gestures</string>
-    <string name="settings_icon_style">Icon Style</string>
-    <string name="settings_icon_style_summary">Choose the visual style for system icons</string>
-    <string name="settings_shape_style">Container Shape Style</string>
-    <string name="settings_shape_style_summary">Customize the corner rounding of cards and dialogs</string>
     <string name="settings_animation_intensity">Animation Intensity</string>
     <string name="settings_animation_intensity_summary">Adjust the speed and "bounciness" of UI transitions</string>
 
@@ -77,44 +70,8 @@
     <string name="settings_wallpaper_white_miku">White Miku</string>
     <string name="settings_wallpaper_black_miku">Black Miku</string>
 
-    <string-array name="icon_styles">
-        <item>Standard (Filled)</item>
-        <item>Outlined</item>
-        <item>Two-Tone</item>
-    </string-array>
-    <string-array name="icon_styles_value">
-        <item>standard</item>
-        <item>outlined</item>
-        <item>twotone</item>
-    </string-array>
 
-    <string name="settings_icon_color_mode">Two-Tone Icon Colors</string>
-    <string name="settings_icon_color_mode_summary">How the Two-Tone icon background is colored</string>
-    <string-array name="icon_color_modes">
-        <item>No color (monochrome)</item>
-        <item>Same color for all</item>
-        <item>Different color for each</item>
-    </string-array>
-    <string-array name="icon_color_modes_value">
-        <item>none</item>
-        <item>uniform</item>
-        <item>per_icon</item>
-    </string-array>
 
-    <string-array name="shape_styles">
-        <item>Zen (Leaf/Droplet)</item>
-        <item>Modern (Material 3)</item>
-        <item>Classic (Material 2)</item>
-        <item>Organic (Squircle)</item>
-        <item>Cut (Angular)</item>
-    </string-array>
-    <string-array name="shape_styles_value">
-        <item>zen</item>
-        <item>modern</item>
-        <item>classic</item>
-        <item>squircle</item>
-        <item>cut</item>
-    </string-array>
 
     <string-array name="animation_intensities">
         <item>None</item>
@@ -1679,7 +1636,6 @@ This action cannot be undone. Continue?</string>
     <string name="settings_bold_typography_summary">Use heavier font weights for headings, independent of One UI theme</string>
     <string name="settings_expanded_headers">Expanded Headers</string>
     <string name="settings_expanded_headers_summary">Use large top app bars in settings without full One UI</string>
-    <string name="settings_corner_rounding_override">Corner Rounding</string>
     <string name="settings_follow_system_animations">Follow System Animations</string>
     <string name="settings_follow_system_animations_summary">Reads ANIMATOR_DURATION_SCALE from system developer options</string>
     <string name="settings_follow_system_haptics">Follow System Haptics</string>

@@ -47,7 +47,6 @@
     <string name="settings_color_theme_category_title">颜色与主题</string>
     <string name="settings_custom_accent_color_title">自定义强调色</string>
     <string name="settings_custom_accent_color_summary">关闭动态取色时选择一个颜色</string>
-    <string name="settings_shape_icon_style_category_title">形状与图标样式</string>
     <string name="settings_motion_category_title">动效</string>
     <string name="settings_home_screen_category_title">主页</string>
     <string name="settings_language_category_title">语言</string>

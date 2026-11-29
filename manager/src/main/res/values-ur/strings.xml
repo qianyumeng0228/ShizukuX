@@ -10,17 +10,10 @@
     <string name="translation_url">https://github.com/thejaustin/ShizukuPlus</string>
 
     <!-- UI Settings - Expressive -->
-    <string name="settings_expressive_title">ایکسپریسیو ڈیزائن (M3E)</string>
-    <string name="settings_expressive_shapes">ایکسپریسیو آئیکن کی شکلیں</string>
-    <string name="settings_expressive_shapes_summary">آئیکنز کے لیے غیر متناسب پتے اور قطروں جیسی شکلیں استعمال کریں</string>
     <string name="settings_expressive_animations">لچک دار اینیمیشنز</string>
     <string name="settings_expressive_animations_summary">M3 کی لچک دار predictive back اور drag scaling فعال کریں</string>
     <string name="settings_haptic_feedback">ہیپٹک فیڈبیک</string>
     <string name="settings_haptic_feedback_summary">ٹیپ اور اشاروں پر وائبریٹ کریں</string>
-    <string name="settings_icon_style">آئیکن کا انداز</string>
-    <string name="settings_icon_style_summary">سسٹم آئیکنز کے لیے ظاہری انداز منتخب کریں</string>
-    <string name="settings_shape_style">کنٹینر کی شکل کا انداز</string>
-    <string name="settings_shape_style_summary">کارڈز اور ڈائیلاگز کے کونوں کی گولائی حسبِ ضرورت تبدیل کریں</string>
     <string name="settings_animation_intensity">اینیمیشن کی شدت</string>
     <string name="settings_animation_intensity_summary">UI منتقلی کی رفتار اور "اچھال" کو ایڈجسٹ کریں</string>
 
@@ -36,40 +29,6 @@
     <string name="settings_oneui_theme_summary">Samsung One UI کے ڈیزائن انداز سے مطابقت رکھیں — بڑے گول کونے اور نمایاں ٹائپوگرافی۔ رنگ متاثر نہیں ہوگا؛ اس کے لیے اوپر Material You یا حسبِ ضرورت accent استعمال کریں۔</string>
     <string name="settings_one_handed_mode">ایک ہاتھ سے استعمال کا موڈ</string>
     <string name="settings_one_handed_mode_summary">آرام دہ انگوٹھے کی رسائی کے لیے انٹرایکٹو مواد کو اسکرین کے نچلے حصے کی طرف منتقل کریں</string>
-    <string-array name="icon_styles">
-        <item>معیاری (Filled)</item>
-        <item>Outlined</item>
-        <item>Two-Tone</item>
-    </string-array>
-    <string-array name="icon_styles_value">
-        <item>standard</item>
-        <item>outlined</item>
-        <item>twotone</item>
-    </string-array>
-    <string-array name="icon_color_modes">
-        <item>کوئی رنگ نہیں (Monochrome)</item>
-        <item>سب کے لیے ایک ہی رنگ</item>
-        <item>ہر ایک کے لیے مختلف رنگ</item>
-    </string-array>
-    <string-array name="icon_color_modes_value">
-        <item>none</item>
-        <item>uniform</item>
-        <item>per_icon</item>
-    </string-array>
-    <string-array name="shape_styles">
-        <item>Zen (Leaf/Droplet)</item>
-        <item>جدید (Material 3)</item>
-        <item>کلاسک (Material 2)</item>
-        <item>Organic (Squircle)</item>
-        <item>Cut (Angular)</item>
-    </string-array>
-    <string-array name="shape_styles_value">
-        <item>zen</item>
-        <item>modern</item>
-        <item>classic</item>
-        <item>squircle</item>
-        <item>cut</item>
-    </string-array>
     <string-array name="animation_intensities">
         <item>کوئی نہیں</item>
         <item>ہلکی</item>
@@ -83,8 +42,6 @@
         <item>3</item>
     </string-array>
 
-    <string name="settings_icon_color_mode">دو رنگی آئیکن کے رنگ</string>
-    <string name="settings_icon_color_mode_summary">دو رنگی آئیکن کے پس منظر میں رنگ کیسے استعمال کیا جائے</string>
 
     <!-- Home - Status -->
     <string name="home_status_service_running_tile_sublabel">چل رہا ہے</string>
@@ -1623,7 +1580,6 @@ This action cannot be undone. Continue?</string>
     <string name="settings_bold_typography_summary">Use heavier font weights for headings, independent of One UI theme</string>
     <string name="settings_expanded_headers">Expanded Headers</string>
     <string name="settings_expanded_headers_summary">Use large top app bars in settings without full One UI</string>
-    <string name="settings_corner_rounding_override">Corner Rounding</string>
     <string name="settings_follow_system_animations">Follow System Animations</string>
     <string name="settings_follow_system_animations_summary">Reads ANIMATOR_DURATION_SCALE from system developer options</string>
     <string name="settings_follow_system_haptics">Follow System Haptics</string>

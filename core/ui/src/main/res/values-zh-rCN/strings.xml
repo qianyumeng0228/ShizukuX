@@ -4,39 +4,10 @@
     <string name="translation_contributors"><![CDATA[thejaustin]]></string>
     <string name="translation_url"><![CDATA[https://github.com/qianyumeng0228/ShizukuX]]></string>
     <!-- UI Settings - Expressive -->
-    <string name="settings_expressive_title"><![CDATA[表现力设计（M3E）]]></string>
-    <string name="settings_expressive_shapes"><![CDATA[表现力图标形状]]></string>
-    <string name="settings_expressive_shapes_summary"><![CDATA[为图标使用不对称的叶片与水滴形状]]></string>
     <string name="settings_expressive_animations"><![CDATA[弹性动画]]></string>
     <string name="settings_expressive_animations_summary"><![CDATA[启用 M3 弹性预测返回与拖拽缩放]]></string>
-    <string name="settings_icon_style"><![CDATA[图标样式]]></string>
-    <string name="settings_icon_style_summary"><![CDATA[选择系统图标的视觉风格]]></string>
-    <string name="settings_shape_style"><![CDATA[容器形状样式]]></string>
-    <string name="settings_shape_style_summary"><![CDATA[自定义卡片与对话框的圆角样式]]></string>
     <string name="settings_animation_intensity"><![CDATA[动画强度]]></string>
     <string name="settings_animation_intensity_summary"><![CDATA[调整界面过渡的速度与“弹跳感”]]></string>
-    <string-array name="icon_styles">
-        <item>标准（填充）</item>
-        <item>描边</item>
-        <item>双色调</item>
-    </string-array>
-    <string-array name="icon_styles_value">
-        <item>standard</item>
-        <item>outlined</item>
-        <item>twotone</item>
-    </string-array>
-    <string-array name="shape_styles">
-        <item>禅意（艺术）</item>
-        <item>现代（Material 3）</item>
-        <item>经典（Material 2）</item>
-        <item>有机（圆角方形）</item>
-    </string-array>
-    <string-array name="shape_styles_value">
-        <item>zen</item>
-        <item>modern</item>
-        <item>classic</item>
-        <item>squircle</item>
-    </string-array>
     <string-array name="animation_intensities">
         <item>无</item>
         <item>轻微</item>

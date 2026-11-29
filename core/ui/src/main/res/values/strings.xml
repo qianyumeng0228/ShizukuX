@@ -4,39 +4,10 @@
     <string name="translation_contributors">thejaustin</string>
     <string name="translation_url">https://github.com/qianyumeng0228/ShizukuX</string>
     <!-- UI Settings - Expressive -->
-    <string name="settings_expressive_title">Expressive Design (M3E)</string>
-    <string name="settings_expressive_shapes">Expressive Icon Shapes</string>
-    <string name="settings_expressive_shapes_summary">Use asymmetrical leaf and droplet shapes for icons</string>
     <string name="settings_expressive_animations">Elastic Animations</string>
     <string name="settings_expressive_animations_summary">Enable M3 elastic predictive back and drag scaling</string>
-    <string name="settings_icon_style">Icon Style</string>
-    <string name="settings_icon_style_summary">Choose the visual style for system icons</string>
-    <string name="settings_shape_style">Container Shape Style</string>
-    <string name="settings_shape_style_summary">Customize the corner rounding of cards and dialogs</string>
     <string name="settings_animation_intensity">Animation Intensity</string>
     <string name="settings_animation_intensity_summary">Adjust the speed and "bounciness" of UI transitions</string>
-    <string-array name="icon_styles">
-        <item>Standard (Filled)</item>
-        <item>Outlined</item>
-        <item>Two-Tone</item>
-    </string-array>
-    <string-array name="icon_styles_value">
-        <item>standard</item>
-        <item>outlined</item>
-        <item>twotone</item>
-    </string-array>
-    <string-array name="shape_styles">
-        <item>Zen (Artistic)</item>
-        <item>Modern (Material 3)</item>
-        <item>Classic (Material 2)</item>
-        <item>Organic (Squircle)</item>
-    </string-array>
-    <string-array name="shape_styles_value">
-        <item>zen</item>
-        <item>modern</item>
-        <item>classic</item>
-        <item>squircle</item>
-    </string-array>
     <string-array name="animation_intensities">
         <item>None</item>
         <item>Subtle</item>

@@ -45,7 +45,6 @@
     <string name="settings_color_theme_category_title">Color &amp; Theme</string>
     <string name="settings_custom_accent_color_title">Custom Accent Color</string>
     <string name="settings_custom_accent_color_summary">Choose a color when Dynamic Color is off</string>
-    <string name="settings_shape_icon_style_category_title">Shape &amp; Icon Style</string>
     <string name="settings_motion_category_title">Motion</string>
     <string name="settings_home_screen_category_title">Home Screen</string>
     <string name="settings_language_category_title">Language</string>

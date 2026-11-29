@@ -10,54 +10,13 @@
     <string name="translation_url">https://github.com/qianyumeng0228/ShizukuX</string>
 
     <!-- UI Settings - Expressive -->
-    <string name="settings_expressive_title">Design Expressivo (M3E)</string>
-    <string name="settings_expressive_shapes">Formas de Ícone Expressivas</string>
-    <string name="settings_expressive_shapes_summary">Usar formas assimétricas de folha e gota para os ícones</string>
     <string name="settings_expressive_animations">Animações Elásticas</string>
     <string name="settings_expressive_animations_summary">Ativar retorno preditivo elástico e escala de arrasto do M3</string>
-    <string name="settings_icon_style">Estilo de Ícone</string>
-    <string name="settings_icon_style_summary">Escolha o estilo visual dos ícones do sistema</string>
-    <string name="settings_shape_style">Estilo de Forma do Contêiner</string>
-    <string name="settings_shape_style_summary">Personalize o arredondamento das bordas de cartões e diálogos</string>
     <string name="settings_animation_intensity">Intensidade da Animação</string>
     <string name="settings_animation_intensity_summary">Ajuste a velocidade e o "efeito de mola" das transições da interface</string>
 
-    <string-array name="icon_styles">
-        <item>Padrão (Preenchido)</item>
-        <item>Contornado</item>
-        <item>Duas Cores</item>
-    </string-array>
-    <string-array name="icon_styles_value">
-        <item>standard</item>
-        <item>outlined</item>
-        <item>twotone</item>
-    </string-array>
 
-    <string name="settings_icon_color_mode">Cores dos Ícones em Duas Cores</string>
-    <string name="settings_icon_color_mode_summary">Como o plano de fundo dos ícones em Duas Cores é colorido</string>
-    <string-array name="icon_color_modes">
-        <item>Sem cor (monocromático)</item>
-        <item>Mesma cor para todos</item>
-        <item>Cor diferente para cada um</item>
-    </string-array>
-    <string-array name="icon_color_modes_value">
-        <item>none</item>
-        <item>uniform</item>
-        <item>per_icon</item>
-    </string-array>
 
-    <string-array name="shape_styles">
-        <item>Zen (Artístico)</item>
-        <item>Moderno (Material 3)</item>
-        <item>Clássico (Material 2)</item>
-        <item>Orgânico (Squircle)</item>
-    </string-array>
-    <string-array name="shape_styles_value">
-        <item>zen</item>
-        <item>modern</item>
-        <item>classic</item>
-        <item>squircle</item>
-    </string-array>
 
     <string-array name="animation_intensities">
         <item>Nenhuma</item>
@@ -1535,7 +1494,6 @@ This action cannot be undone. Continue?</string>
     <string name="settings_bold_typography_summary">Use heavier font weights for headings, independent of One UI theme</string>
     <string name="settings_expanded_headers">Expanded Headers</string>
     <string name="settings_expanded_headers_summary">Use large top app bars in settings without full One UI</string>
-    <string name="settings_corner_rounding_override">Corner Rounding</string>
     <string name="settings_follow_system_animations">Follow System Animations</string>
     <string name="settings_follow_system_animations_summary">Reads ANIMATOR_DURATION_SCALE from system developer options</string>
     <string name="settings_follow_system_haptics">Follow System Haptics</string>
