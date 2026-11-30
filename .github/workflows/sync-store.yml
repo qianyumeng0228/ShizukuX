@@ -70,22 +70,28 @@ jobs:
           python - <<'PY'
           import json
           import urllib.request
+
           base = "https://cdn.shizukux.xyz/store"
+
+          def open_url(url, method="GET"):
+              request = urllib.request.Request(
+                  url,
+                  method=method,
+                  headers={"User-Agent": "Mozilla/5.0"},
+              )
+              return urllib.request.urlopen(request, timeout=30)
+
           for name, key in (("modules.json", "modules"), ("community.json", "modules"), ("apps.json", "apps")):
-              with urllib.request.urlopen(f"{base}/{name}?t=verify", timeout=30) as response:
+              with open_url(f"{base}/{name}?t=verify") as response:
                   data = json.load(response)
               assert len(data[key]) > 0, f"{name} is empty"
               for entry in data[key]:
                   assert entry["downloadUrl"].startswith(base + "/"), entry["downloadUrl"]
               print(f"{name}: {len(data[key])} entries")
-          with urllib.request.urlopen(f"{base}/modules/shizukux.recorder-1.0.3.zip", timeout=30) as response:
+          with open_url(f"{base}/modules/shizukux.recorder-1.0.3.zip") as response:
               assert response.status == 200
               assert response.read(2) == b"PK"
-          request = urllib.request.Request(
-              f"{base}/apps/SCENE-N1-2026.10-Alpha14Lite-Relay.apk",
-              method="HEAD",
-          )
-          with urllib.request.urlopen(request, timeout=30) as response:
+          with open_url(f"{base}/apps/SCENE-N1-2026.10-Alpha14Lite-Relay.apk", method="HEAD") as response:
               assert response.status == 200
               assert int(response.headers["Content-Length"]) == 8468270
           print("R2 store endpoints OK")
