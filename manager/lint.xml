@@ -9,4 +9,10 @@
     <!-- The app is a root/ADB manager and intentionally enumerates every installed package
          for its app-management and compatibility screens. QUERY_ALL_PACKAGES is part of the
          product contract, so the manifest declaration carries a tools:ignore with rationale. -->
+
+    <!-- The main manifest scopes its group to ${applicationId}, while the dropin flavor mirrors
+         stock Shizuku's moe.shizuku.manager.permission-group.API so it behaves exactly like the
+         package it replaces. The two flavor packages are mutually exclusive, but Lint checks
+         unqualified group names after merging and treats the second declaration as a conflict. -->
+    <issue id="UniquePermission" severity="ignore" />
 </lint>
