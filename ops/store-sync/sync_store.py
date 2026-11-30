@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Mirror the ShizukuX module/app catalogs and their packages to Tencent COS.
+"""Mirror the ShizukuX module/app catalogs and their packages to Cloudflare R2.
 
 The app used to depend on raw.githubusercontent.com / jsDelivr / gh-proxy.com.
-All three routinely fail on mainland networks without a proxy.  The Tencent
-COS bucket behind cos.shizukux.xyz is already used for APK distribution and is
+All three routinely fail on mainland networks without a proxy.  The Cloudflare
+R2 bucket behind cdn.shizukux.xyz is already used for APK distribution and is
 directly reachable from China, so this worker copies the catalogs and every
 referenced package there:
 
@@ -13,19 +13,18 @@ referenced package there:
     store/modules/<zip name>
     store/apps/<apk name>
 
-The catalogs are rewritten so their downloadUrl points at COS while the
+The catalogs are rewritten so their downloadUrl points at R2 while the
 original GitHub/jsDelivr URL is kept as fallbackUrl.  The Android client also
-rewrites a GitHub asset to its COS basename before trying the old mirrors, so
+rewrites a GitHub asset to its R2 basename before trying the old mirrors, so
 even a stale catalog still gets the domestic copy on a second refresh.
 
 Run manually:
     python ops/store-sync/sync_store.py --no-upload
-    python ops/store-sync/sync_store.py --uploader rclone \
-        --rclone-remote cos:shizukux-updates-1442128143 --upload
+    python ops/store-sync/sync_store.py --rclone-remote r2:<bucket> --upload
 
 The workflow in .github/workflows/sync-store.yml runs it every six hours and
-on demand.  Credentials come from the same COS_* repository secrets used by
-sync-cos.yml; this script never prints them.
+uploads the generated tree with the AWS CLI; credentials come from the
+CF_R2_* repository secrets and are never printed.
 """
 
 from __future__ import annotations
@@ -43,7 +42,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 from urllib.request import Request, urlopen
 
-COS_BASE = "https://cos.shizukux.xyz/store"
+CDN_BASE = "https://cdn.shizukux.xyz/store"
 MODULES_REPO = "https://github.com/qianyumeng0228/shizukux-modules.git"
 APPS_REPO = "https://github.com/qianyumeng0228/shizukux-apps.git"
 UA = "ShizukuX-StoreSync/1.0"
@@ -58,7 +57,7 @@ def log(message: str) -> None:
 def basename(url: str) -> str:
     path = unquote(urlparse(url).path)
     name = path.rsplit("/", 1)[-1]
-    # Reject path traversal / empty names before they reach a COS key.
+    # Reject path traversal / empty names before they reach a R2 key.
     if not name or name in {".", ".."} or "/" in name or "\\" in name:
         return ""
     return name
@@ -110,32 +109,27 @@ def download(url: str, target: Path, max_bytes: int, sha256_expected: str | None
 
 class Uploader:
     def __init__(self, args: argparse.Namespace) -> None:
-        self.kind = args.uploader
-        self.coscmd = args.coscmd
         self.rclone = args.rclone
         self.rclone_config = args.rclone_config
         self.rclone_remote = args.rclone_remote.rstrip("/")
 
     def upload(self, local: Path, key: str) -> None:
-        if self.kind == "rclone":
-            if not self.rclone_remote:
-                raise RuntimeError("--rclone-remote is required for the rclone uploader")
-            command = [self.rclone]
-            if self.rclone_config:
-                command += ["--config", self.rclone_config]
-            command += [
-                "copyto", str(local), f"{self.rclone_remote}/{key}",
-                "--s3-no-check-bucket", "--s3-acl", "public-read",
-            ]
-        else:
-            command = [self.coscmd, "upload", "-f", str(local), key]
+        if not self.rclone_remote:
+            raise RuntimeError("--rclone-remote is required when uploading")
+        command = [self.rclone]
+        if self.rclone_config:
+            command += ["--config", self.rclone_config]
+        command += [
+            "copyto", str(local), f"{self.rclone_remote}/{key}",
+            "--s3-no-check-bucket",
+        ]
         result = subprocess.run(command, text=True, capture_output=True, timeout=1800)
         if result.returncode != 0:
             raise RuntimeError(
-                f"{self.kind} upload failed for {key}: "
+                f"rclone upload failed for {key}: "
                 f"{result.stderr.strip() or result.stdout.strip()}"
             )
-        log(f"  COS uploaded {key}")
+        log(f"  R2 uploaded {key}")
 
 
 def clone(repo: str, destination: Path) -> None:
@@ -183,7 +177,7 @@ def mirror_entry(entry: dict, kind: str, cache: Path, upload: bool, uploader: Up
                     continue
             if upload:
                 uploader.upload(target, f"store/{kind}/{name}")
-            entry["downloadUrl"] = f"{COS_BASE}/{kind}/{name}"
+            entry["downloadUrl"] = f"{CDN_BASE}/{kind}/{name}"
             entry["fallbackUrl"] = original if original and original != entry["downloadUrl"] else None
             return True
         except Exception as error:  # noqa: BLE001 - keep syncing other packages
@@ -216,8 +210,6 @@ def main() -> int:
     parser.add_argument("--modules-dir", help="local shizukux-modules checkout")
     parser.add_argument("--apps-dir", help="local shizukux-apps checkout")
     parser.add_argument("--work-dir", default=".store-sync-work")
-    parser.add_argument("--uploader", choices=("coscmd", "rclone"), default="coscmd")
-    parser.add_argument("--coscmd", default="coscmd")
     parser.add_argument("--rclone", default="rclone")
     parser.add_argument("--rclone-config", default="")
     parser.add_argument("--rclone-remote", default="")

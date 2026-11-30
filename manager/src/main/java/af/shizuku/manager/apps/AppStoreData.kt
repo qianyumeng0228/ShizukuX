@@ -96,7 +96,7 @@ object AppStoreClient {
     private const val RAW_BASE = "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH"
     private const val JS_BASE = "https://cdn.jsdelivr.net/gh/$OWNER/$REPO@$BRANCH"
     private const val GH_PROXY = "https://gh-proxy.com/"
-    private const val COS_BASE = "https://cos.shizukux.xyz/store"
+    private const val CDN_BASE = "https://cdn.shizukux.xyz/store"
 
     const val SUBMIT_URL = "https://github.com/$OWNER/$REPO/issues/new"
     const val REPO_URL = "https://github.com/$OWNER/$REPO"
@@ -114,7 +114,7 @@ object AppStoreClient {
     data class Source(val name: String, val host: String, val indexUrl: String)
 
     val sources: List<Source> = listOf(
-        Source("腾讯云 COS 国内源", "cos.shizukux.xyz", "$COS_BASE/apps.json"),
+        Source("Cloudflare R2 国内加速", "cdn.shizukux.xyz", "$CDN_BASE/apps.json"),
         Source("gh-proxy mirror", "gh-proxy.com", GH_PROXY + "$RAW_BASE/apps.json"),
         Source("jsDelivr CDN", "cdn.jsdelivr.net", "$JS_BASE/apps.json"),
         Source("GitHub raw", "raw.githubusercontent.com", "$RAW_BASE/apps.json"),
@@ -185,14 +185,14 @@ object AppStoreClient {
     }
 
     /**
-     * Domestic COS copy first, then the original GitHub/jsDelivr URL. The
+     * Cloudflare R2 copy first, then the original GitHub/jsDelivr URL. The
      * mirrored APK keeps its original file name under `store/apps/`, so a stale
-     * catalog still resolves to the China-side copy before any GitHub host.
+     * catalog still resolves to the R2 copy before any GitHub host.
      */
     private fun expandCandidates(url: String): List<String> {
         val rawUrl = if (url.startsWith("$JS_BASE/")) "$RAW_BASE/" + url.removePrefix("$JS_BASE/") else url
         return buildList {
-            cosCandidate(rawUrl)?.let { add(it) }
+            cdnCandidate(rawUrl)?.let { add(it) }
             when {
                 rawUrl.startsWith("https://raw.githubusercontent.com/") ||
                     rawUrl.startsWith("https://github.com/") -> {
@@ -204,10 +204,10 @@ object AppStoreClient {
         }.distinct()
     }
 
-    private fun cosCandidate(url: String): String? {
+    private fun cdnCandidate(url: String): String? {
         val name = url.substringBefore('?').substringAfterLast('/')
         if (!name.endsWith(".apk", ignoreCase = true)) return null
-        return "$COS_BASE/apps/$name"
+        return "$CDN_BASE/apps/$name"
     }
 
     private fun verify(entry: AppStoreEntry, file: File) {

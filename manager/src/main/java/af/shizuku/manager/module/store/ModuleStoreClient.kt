@@ -30,7 +30,7 @@ object ModuleStoreClient {
     private const val RAW_BASE = "https://raw.githubusercontent.com/$OWNER/$REPO/$BRANCH"
     private const val JS_BASE = "https://cdn.jsdelivr.net/gh/$OWNER/$REPO@$BRANCH"
     private const val GH_PROXY = "https://gh-proxy.com/"
-    private const val COS_BASE = "https://cos.shizukux.xyz/store"
+    private const val CDN_BASE = "https://cdn.shizukux.xyz/store"
 
     const val MAX_ZIP_BYTES = 32L * 1024L * 1024L
     private const val CONNECT_TIMEOUT_MS = 15_000
@@ -52,9 +52,9 @@ object ModuleStoreClient {
 
     val sources: List<Source> = listOf(
         Source(
-            name = "腾讯云 COS 国内源",
-            host = "cos.shizukux.xyz",
-            indexUrl = "$COS_BASE/modules.json"
+            name = "Cloudflare R2 国内加速",
+            host = "cdn.shizukux.xyz",
+            indexUrl = "$CDN_BASE/modules.json"
         ),
         Source(
             name = "gh-proxy mirror",
@@ -191,7 +191,7 @@ object ModuleStoreClient {
     }
 
     /**
-     * Expands one catalog URL into reachable candidates: the domestic COS copy is
+     * Expands one catalog URL into reachable candidates: the Cloudflare R2 copy is
      * tried first, then an official jsDelivr link is rewritten to its raw path
      * (the proxy cannot serve the CDN form), then the proxy before the direct
      * URL. A mainland network without a proxy therefore still gets the package
@@ -203,7 +203,7 @@ object ModuleStoreClient {
             else -> url
         }
         return buildList {
-            cosCandidate(rawUrl)?.let { add(it) }
+            cdnCandidate(rawUrl)?.let { add(it) }
             when {
                 rawUrl.startsWith("https://raw.githubusercontent.com/") ||
                     rawUrl.startsWith("https://github.com/") -> {
@@ -217,13 +217,13 @@ object ModuleStoreClient {
 
     /**
      * Mirrored packages keep their original file name under `store/modules/`.
-     * Catalogs served by COS already point there; this also maps a GitHub or
+     * Catalogs served by R2 already point there; this also maps a GitHub or
      * jsDelivr URL from a stale catalog onto the domestic copy.
      */
-    private fun cosCandidate(url: String): String? {
+    private fun cdnCandidate(url: String): String? {
         val name = url.substringBefore('?').substringAfterLast('/')
         if (!name.endsWith(".zip", ignoreCase = true)) return null
-        return "$COS_BASE/modules/$name"
+        return "$CDN_BASE/modules/$name"
     }
 
     private fun verify(entry: ModuleStoreEntry, file: File) {
