@@ -59,8 +59,8 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$R2_BUCKET" && test -n "$R2_ACCOUNT_ID"
-          aws s3 cp .store-sync-work/public "s3://${R2_BUCKET}/store" \
-            --recursive \
+          aws s3 sync .store-sync-work/public "s3://${R2_BUCKET}/store" \
+            --delete \
             --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" \
             --acl public-read
 
@@ -72,27 +72,35 @@ jobs:
           import urllib.request
 
           base = "https://cdn.shizukux.xyz/store"
+          catalogs = (("modules.json", "modules"), ("community.json", "modules"), ("apps.json", "apps"))
+          urls = {}
 
-          def open_url(url, method="GET"):
-              request = urllib.request.Request(
-                  url,
-                  method=method,
-                  headers={"User-Agent": "Mozilla/5.0"},
-              )
+          def open_url(url, method="GET", extra_headers=None):
+              headers = {"User-Agent": "Mozilla/5.0"}
+              if extra_headers:
+                  headers.update(extra_headers)
+              request = urllib.request.Request(url, method=method, headers=headers)
               return urllib.request.urlopen(request, timeout=30)
 
-          for name, key in (("modules.json", "modules"), ("community.json", "modules"), ("apps.json", "apps")):
+          for name, key in catalogs:
               with open_url(f"{base}/{name}?t=verify") as response:
                   data = json.load(response)
               assert len(data[key]) > 0, f"{name} is empty"
               for entry in data[key]:
-                  assert entry["downloadUrl"].startswith(base + "/"), entry["downloadUrl"]
+                  url = entry["downloadUrl"]
+                  assert url.startswith(base + "/"), url
+                  assert "cos.shizukux.xyz" not in url, url
+                  urls[url] = entry.get("name") or url.rsplit("/", 1)[-1]
               print(f"{name}: {len(data[key])} entries")
-          with open_url(f"{base}/modules/shizukux.recorder-1.0.3.zip") as response:
-              assert response.status == 200
-              assert response.read(2) == b"PK"
-          with open_url(f"{base}/apps/SCENE-N1-2026.10-Alpha14Lite-Relay.apk", method="HEAD") as response:
-              assert response.status == 200
-              assert int(response.headers["Content-Length"]) == 8468270
-          print("R2 store endpoints OK")
+
+          for url, name in urls.items():
+              with open_url(url, method="HEAD") as response:
+                  assert response.status == 200, (url, response.status)
+                  length = int(response.headers.get("Content-Length") or 0)
+                  assert length > 0, url
+              with open_url(url, extra_headers={"Range": "bytes=0-1"}) as response:
+                  assert response.status in (200, 206), (url, response.status)
+                  assert response.read(2) == b"PK", url
+              print(f"OK {name}: {url}")
+          print(f"R2 store endpoints OK: {len(urls)} packages")
           PY

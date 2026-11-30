@@ -45,6 +45,7 @@ rust/target/
 rust/Cargo.lock
 
 # local Cloudflare wrangler state (account cache)
+/.wrangler/
 tools/module-submit-worker/.wrangler/
 
 # local build logs (agent-generated)

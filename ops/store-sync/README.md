@@ -26,12 +26,13 @@ python ops/store-sync/sync_store.py \
   --no-upload          # 只下载、校验、生成 catalogs
 ```
 
-上传使用 AWS CLI 同步到 R2 的 `store/` 前缀：
+上传使用 AWS CLI 同步到 R2 的 `store/` 前缀，`--delete` 会清掉 R2 上已下架或改名的旧包：
 
 ```bash
 aws s3 sync .store-sync-work/public "s3://<CF_R2_BUCKET>/store" \
-  --endpoint-url "https://<CF_R2_ACCOUNT_ID>.r2.cloudflarestorage.com" \
-  --delete
+  --delete \
+  --acl public-read \
+  --endpoint-url "https://<CF_R2_ACCOUNT_ID>.r2.cloudflarestorage.com"
 ```
 
 `sync_store.py` 也保留了 rclone 直传路径：配置 `r2` remote 后传 `--rclone-remote r2:<bucket> --upload`。
