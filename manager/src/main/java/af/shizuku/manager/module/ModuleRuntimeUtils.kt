@@ -198,7 +198,10 @@ object ModuleRuntimeUtils {
      * The staging runs on the shell side (stdin/`sh -c`), never from the app: the app has no
      * write access to `/data/local/tmp`, and the shell has no read access to `filesDir`.
      */
-    fun buildModuleMirrorPrelude(module: AdbModule): Pair<String, String>? {
+    fun buildModuleMirrorPrelude(
+        module: AdbModule,
+        preserveMutableState: Boolean = false
+    ): Pair<String, String>? {
         val id = module.id
         if (!MODULE_ID_REGEX.matches(id)) return null
         val root = module.directory
@@ -219,7 +222,9 @@ object ModuleRuntimeUtils {
         val dir = moduleMirrorPath(id)
         val prelude = StringBuilder()
         prelude.append("D=").append(dir).append('\n')
-        prelude.append("rm -rf \"\$D\" 2>/dev/null\n")
+        if (!preserveMutableState) {
+            prelude.append("rm -rf \"\$D\" 2>/dev/null\n")
+        }
         prelude.append(
             "mkdir -p \"\$D\" 2>/dev/null || { echo 'module mirror unavailable' >&2; exit 126; }\n"
         )
@@ -239,8 +244,17 @@ object ModuleRuntimeUtils {
             if (parent.isNotEmpty()) {
                 prelude.append("mkdir -p \"\$D/").append(parent).append("\" 2>/dev/null\n")
             }
+            val mutable =
+                preserveMutableState &&
+                    (rel.startsWith("config/") || rel.startsWith("state/"))
+            if (mutable) {
+                prelude.append("if [ ! -e \"\$D/").append(rel).append("\" ]; then\n")
+            }
             prelude.append("printf '%s' '").append(payload)
                 .append("' | base64 -d > \"\$D/").append(rel).append("\" 2>/dev/null\n")
+            if (mutable) {
+                prelude.append("fi\n")
+            }
         }
 
         prelude.append("export MODDIR=\"\$D\" MODPATH=\"\$D\" SHIZUKU_MODULE_CWD=\"\$D\"\n")

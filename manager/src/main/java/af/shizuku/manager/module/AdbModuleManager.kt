@@ -331,7 +331,12 @@ object AdbModuleManager {
         // and piped into a `shell` (uid 2000) process; SELinux denies shell any access to our
         // private filesDir, so a script's own `. "$MODDIR/lib/x.sh"` / `cat $MODDIR/...` used
         // to fail with "No such file or directory" even though the helper was 0644.
-        val mirror = ModuleRuntimeUtils.buildModuleMirrorPrelude(module)
+        // Keep config/ and state/ across runs so WebUI target edits and service ledgers survive
+        // an action/service run; every code file is still overwritten from the installed module.
+        val mirror = ModuleRuntimeUtils.buildModuleMirrorPrelude(
+            module,
+            preserveMutableState = true
+        )
         val env = ModuleRuntimeUtils.buildModuleEnvironment(
             module,
             cwd = mirror?.let { File(it.first) } ?: module.directory,

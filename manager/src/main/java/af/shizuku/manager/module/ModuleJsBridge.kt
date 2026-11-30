@@ -167,10 +167,31 @@ class ModuleJsBridge(
         val result = JSONObject()
         return try {
             val service = IShizukuService.Stub.asInterface(binder)
-            val cwd = resolveModuleDirectory(options.cwd)
-            val env = buildEnvironment(service, cwd, options.extraEnv)
+            // SELinux forbids the shell process from reading the manager's private filesDir,
+            // so a WebUI command such as `sh "$moduleDir/lib/check.sh"` fails with exit 127
+            // on stock devices even though the page can read its own files. Stage the module
+            // under /data/local/tmp and rewrite the private path, exactly like action/service.
+            val mirror = ModuleRuntimeUtils.buildModuleMirrorPrelude(
+                module,
+                preserveMutableState = true
+            )
+            val moduleRootPath = module.directory.absolutePath
+            val execRoot = mirror?.let { File(it.first) } ?: module.directory
+            val rewrittenCommand = mirror?.let {
+                command.replace(moduleRootPath, it.first)
+            } ?: command
+            val forwardedCwd = mirror?.let {
+                options.cwd.replace(moduleRootPath, it.first)
+            } ?: options.cwd
+            val cwd = resolveModuleDirectory(forwardedCwd, execRoot)
+            val env = buildEnvironment(service, cwd, options.extraEnv, mirror?.first)
+            val wrappedCommand = buildString {
+                if (mirror != null) append(mirror.second)
+                append("cd ").append(shellQuote(cwd.absolutePath)).append(" 2>/dev/null || true\n")
+                append(rewrittenCommand)
+            }
             val remote = service.newProcess(
-                arrayOf("sh", "-c", command),
+                arrayOf("sh", "-c", wrappedCommand),
                 env,
                 "/data/local/tmp"
             )
@@ -236,7 +257,8 @@ class ModuleJsBridge(
     private fun buildEnvironment(
         service: IShizukuService,
         cwd: File,
-        extraEnv: Map<String, String>
+        extraEnv: Map<String, String>,
+        modDirPath: String? = null
     ): Array<String> {
         // One environment builder for both the bridge and the module's own action/service
         // scripts, so a WebUI and a script see the same PATH (including the su shim).
@@ -244,7 +266,8 @@ class ModuleJsBridge(
             module = module,
             cwd = cwd,
             extraEnv = extraEnv,
-            binDir = ModuleRuntimeUtils.ensureSuShim(service)
+            binDir = ModuleRuntimeUtils.ensureSuShim(service),
+            modDirPath = modDirPath
         )
     }
 
@@ -309,14 +332,24 @@ class ModuleJsBridge(
         }.getOrDefault(false)
     }
 
-    private fun resolveModuleDirectory(relativePath: String): File {
-        if (relativePath.isBlank() || relativePath == ".") return module.directory
-        val clean = cleanRelativePath(relativePath)
-        val directory = File(module.directory, clean)
-        ensureInside(module.directory, directory)
-        require(directory.isDirectory) { "cwd is not a directory: $relativePath" }
-        return directory
+    private fun resolveModuleDirectory(
+        relativePath: String,
+        root: File = module.directory
+    ): File {
+        if (relativePath.isBlank() || relativePath == ".") return root
+        val raw = relativePath.trim()
+        val candidate = if (raw.startsWith("/")) {
+            File(raw)
+        } else {
+            File(root, cleanRelativePath(raw))
+        }
+        ensureInside(root, candidate)
+        require(candidate.isDirectory) { "cwd is not a directory: $relativePath" }
+        return candidate
     }
+
+    private fun shellQuote(value: String): String =
+        "'" + value.replace("'", "'\\''") + "'"
 
     private fun ensureDownloadAllowed() {
         require(module.enabled) { "Module is disabled." }
