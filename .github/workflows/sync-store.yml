@@ -59,9 +59,10 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$R2_BUCKET" && test -n "$R2_ACCOUNT_ID"
-          aws s3 sync .store-sync-work/public "s3://${R2_BUCKET}/store" \
+          aws s3 cp .store-sync-work/public "s3://${R2_BUCKET}/store" \
+            --recursive \
             --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" \
-            --delete
+            --acl public-read
 
       - name: Verify public endpoints
         run: |
