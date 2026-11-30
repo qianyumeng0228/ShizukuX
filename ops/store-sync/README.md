@@ -39,4 +39,4 @@ aws s3 sync .store-sync-work/public "s3://<CF_R2_BUCKET>/store" \
 
 ## 自动同步
 
-`.github/workflows/sync-store.yml` 每 6 小时运行一次，也支持手动 `workflow_dispatch`。它从仓库 secrets 读取 `CF_R2_ACCESS_KEY_ID` / `CF_R2_SECRET_ACCESS_KEY` / `CF_R2_BUCKET` / `CF_R2_ACCOUNT_ID`，用 AWS CLI 上传。仓库 push 不会直接触发该 workflow，因此新模块最长有 6 小时延迟；需要立即生效时手动运行。
+`.github/workflows/sync-store.yml` 每 6 小时运行一次，也支持手动 `workflow_dispatch`。它从仓库 secrets 读取 `CF_R2_ACCESS_KEY_ID` / `CF_R2_SECRET_ACCESS_KEY` / `CF_R2_BUCKET` / `CF_R2_ACCOUNT_ID`，用 AWS CLI 上传。工作流会遍历三个 catalog 的全部 `downloadUrl` 逐个校验，并在末尾输出 R2 全桶对象数与占用。仓库 push 不会直接触发该 workflow，因此新模块最长有 6 小时延迟；需要立即生效时手动运行。

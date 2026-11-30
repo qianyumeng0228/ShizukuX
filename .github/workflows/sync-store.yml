@@ -104,3 +104,18 @@ jobs:
               print(f"OK {name}: {url}")
           print(f"R2 store endpoints OK: {len(urls)} packages")
           PY
+
+      - name: Report R2 bucket usage
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_BUCKET: ${{ secrets.CF_R2_BUCKET }}
+          R2_ACCOUNT_ID: ${{ secrets.CF_R2_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          aws s3 ls "s3://${R2_BUCKET}" \
+            --recursive \
+            --summarize \
+            --human-readable \
+            --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" | tail -n 2
