@@ -2,7 +2,6 @@ package af.shizuku.manager.module
 
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.lifecycleScope
@@ -11,6 +10,7 @@ import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.app.ThemeHelper
 import af.shizuku.manager.module.store.ModuleStoreController
 import af.shizuku.manager.module.store.ModuleStoreScreen
+import af.shizuku.manager.utils.GlassComposeActivity
 
 /**
  * Online module store (catalog) for the ADB module page.
@@ -19,7 +19,7 @@ import af.shizuku.manager.module.store.ModuleStoreScreen
  * [AdbModuleManager.install], so a downloaded ZIP goes through exactly the same validation
  * as one picked from the system file picker.
  */
-class ModuleStoreActivity : ComponentActivity() {
+class ModuleStoreActivity : GlassComposeActivity() {
 
     private val ctl by lazy {
         ModuleStoreController(this, lifecycleScope) { msg ->

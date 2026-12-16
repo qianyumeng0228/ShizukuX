@@ -2,7 +2,6 @@ package af.shizuku.manager.appops
 
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
@@ -66,6 +65,7 @@ import af.shizuku.manager.firewall.PackageEnumerator
 import af.shizuku.manager.ui.compose.ShizukuIcon
 import af.shizuku.manager.utils.AppIconCache
 import af.shizuku.manager.utils.ServiceStateReloader
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,7 +86,7 @@ private data class OpsApp(
  * permission maps to at all (clipboard reads, background starts, wake locks), which is where a
  * user's real complaints live. Each write is read back before the row is redrawn.
  */
-class AppOpsActivity : ComponentActivity() {
+class AppOpsActivity : GlassComposeActivity() {
 
     private var available by mutableStateOf(false)
 

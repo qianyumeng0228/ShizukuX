@@ -3,7 +3,6 @@ package af.shizuku.manager.firewall
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -63,6 +62,7 @@ import af.shizuku.manager.ui.compose.ShizukuIcon
 import af.shizuku.manager.utils.AppIconCache
 import af.shizuku.manager.utils.ServiceStateReloader
 import af.shizuku.manager.utils.ShizukuSystemApis
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,7 +89,7 @@ data class FirewallApp(
  * remembered - another app (ShizuWall and friends) writes the same chain, and a list that shows
  * what this app last asked for would be wrong the moment anything else touched it.
  */
-class FirewallActivity : ComponentActivity() {
+class FirewallActivity : GlassComposeActivity() {
 
     private var available by mutableStateOf(false)
     private var chainOn by mutableStateOf<Boolean?>(null)

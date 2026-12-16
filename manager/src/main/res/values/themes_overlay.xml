@@ -163,13 +163,18 @@
 
     <!--
         Second UI skin ("ui_style" = "glass", see ShizukuSettings.getUiStyle()).
-        Structure + accent only: cards/rows get the liquid-glass treatment from
-        glassCardSurfaceColor()/M3ECardItemDecoration, and the page背景 comes from
-        WallpaperBackground, so this overlay stays a pure token layer that composes with
-        whichever dynamic-color / custom-accent choice the user already made by overriding
-        just the accent (violet #B9A7FF on dark, #6C55C9 on light) and the large corner scale
-        (28dp cards / 20dp rows per the design spec).
-        Dark variant is the base name so `R.style.ThemeOverlay_Glass` resolves to night.
+        Split into three tokens so the accent can follow the user's colour source while the glass
+        surfaces and geometry stay fixed:
+
+          ThemeOverlay.Glass.Structure - skin flag, transparent window, shapes, preference theme
+          ThemeOverlay.Glass.Accent    - primary/secondary/tertiary fallback (glass violet)
+          ThemeOverlay.Glass.Surfaces  - card, list and content tones behind the translucent fill
+
+        GlassTheme applies them in that order, with the system dynamic-colour or custom-accent
+        overlay in between, so glass screens no longer get pinned to violet. Cards/rows get the
+        liquid-glass treatment from glassCardSurfaceColor()/M3ECardItemDecoration, and the page
+        背景 comes from WallpaperBackground, so these overlays stay a pure token layer.
+        The Light variants carry the same split for day mode.
     -->
     <style name="ShapeAppearance.Glass.Corner.ExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
         <item name="cornerFamily">rounded</item>
@@ -192,9 +197,46 @@
         <item name="cornerSize">28dp</item>
     </style>
 
-    <style name="ThemeOverlay.Glass" parent="">
+    <!--
+        The glass skin is split into three overlays so the accent can come from the user's
+        colour source (system dynamic colour / custom accent / glass violet) while the glass
+        surfaces and geometry stay fixed:
+
+        Structure -> skin flag, transparent window, shapes, preference theme (no colours)
+        Accent    -> primary / secondary / tertiary roles only
+        Surfaces  -> card, list and content tones tuned for the translucent fill
+
+        ThemeOverlay.Glass / ThemeOverlay.Glass.Light keep the full bundle for any caller that
+        wants the skin in one shot; ThemeDelegateImpl applies the three parts in an order that
+        lets the dynamic or custom accent win over the glass accent.
+    -->
+    <style name="ThemeOverlay.Glass.Structure" parent="">
         <item name="isGlassUi">true</item>
-        <!-- Accent: #B9A7FF on the dark glass background, deep violet text on top of it. -->
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <!-- XML/AppCompat pages (application management, backups, doctor ...) get the same
+             gradient stage as the Compose screens instead of a flat near-black sheet. -->
+        <item name="android:windowBackground">@drawable/glass_window_background</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Glass.Corner.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Glass.Corner.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Glass.Corner.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Glass.Corner.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Glass.Corner.ExtraLarge</item>
+        <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay.Glass</item>
+    </style>
+
+    <style name="ThemeOverlay.Glass.Light.Structure" parent="">
+        <item name="isGlassUi">true</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
+        <item name="android:windowBackground">@drawable/glass_window_background_light</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Glass.Corner.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Glass.Corner.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Glass.Corner.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Glass.Corner.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Glass.Corner.ExtraLarge</item>
+        <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay.Glass</item>
+    </style>
+
+    <style name="ThemeOverlay.Glass.Accent" parent="">
         <item name="colorPrimary">#B9A7FF</item>
         <item name="colorOnPrimary">#201639</item>
         <item name="colorPrimaryContainer">#3A2C70</item>
@@ -204,6 +246,22 @@
         <item name="colorSecondaryContainer">#33265F</item>
         <item name="colorOnSecondaryContainer">#E7DEFF</item>
         <item name="colorTertiary">#D9CFFF</item>
+    </style>
+
+    <style name="ThemeOverlay.Glass.Light.Accent" parent="">
+        <item name="colorPrimary">#6C55C9</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#E8E1FF</item>
+        <item name="colorOnPrimaryContainer">#241A45</item>
+        <item name="colorSecondary">#6C55C9</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#E8E1FF</item>
+        <item name="colorOnSecondaryContainer">#241A45</item>
+        <item name="colorTertiary">#8A76D8</item>
+    </style>
+
+    <style name="ThemeOverlay.Glass.Surfaces" parent="">
+        <item name="android:colorBackground">@android:color/transparent</item>
         <item name="colorOutline">#8E86A8</item>
         <item name="colorOutlineVariant">#4A4560</item>
         <!-- Card tone behind the translucent glass fill; slightly cooler than the M3 default. -->
@@ -215,38 +273,16 @@
         <item name="colorSurfaceContainer">#161D2F</item>
         <item name="colorSurfaceContainerHigh">#1B2336</item>
         <item name="colorSurfaceContainerHighest">#202A40</item>
-        <!-- Content tokens must be spelled out: without them the light glass overlay inherits the
-             base dark theme's white onSurface/onSurfaceVariant and card icons vanish on the now
-             white cards. -->
-        <item name="android:colorBackground">@android:color/transparent</item>
-        <!-- XML/AppCompat pages (application management, backups, doctor ...) get the same
-             gradient stage as the Compose screens instead of a flat near-black sheet. -->
-        <item name="android:windowBackground">@drawable/glass_window_background</item>
         <item name="colorOnBackground">#F2F5FA</item>
         <item name="colorOnSurface">#F2F5FA</item>
         <item name="colorOnSurfaceVariant">#A9B4C6</item>
         <item name="colorSurfaceVariant">#1A2136</item>
         <item name="colorSurfaceInverse">#EDF0FA</item>
         <item name="colorOnSurfaceInverse">#141A2B</item>
-        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Glass.Corner.ExtraSmall</item>
-        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Glass.Corner.Small</item>
-        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Glass.Corner.Medium</item>
-        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Glass.Corner.Large</item>
-        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Glass.Corner.ExtraLarge</item>
-        <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay.Glass</item>
     </style>
 
-    <style name="ThemeOverlay.Glass.Light" parent="">
-        <item name="isGlassUi">true</item>
-        <item name="colorPrimary">#6C55C9</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">#E8E1FF</item>
-        <item name="colorOnPrimaryContainer">#241A45</item>
-        <item name="colorSecondary">#6C55C9</item>
-        <item name="colorOnSecondary">#FFFFFF</item>
-        <item name="colorSecondaryContainer">#E8E1FF</item>
-        <item name="colorOnSecondaryContainer">#241A45</item>
-        <item name="colorTertiary">#8A76D8</item>
+    <style name="ThemeOverlay.Glass.Light.Surfaces" parent="">
+        <item name="android:colorBackground">@android:color/transparent</item>
         <item name="colorOutline">#7C7690</item>
         <item name="colorOutlineVariant">#CCC6DC</item>
         <item name="colorSurface">#F7F6FC</item>
@@ -257,20 +293,12 @@
         <item name="colorSurfaceContainer">#FBFAFF</item>
         <item name="colorSurfaceContainerHigh">#F3F1FB</item>
         <item name="colorSurfaceContainerHighest">#EDEAF9</item>
-        <item name="android:colorBackground">@android:color/transparent</item>
-        <item name="android:windowBackground">@drawable/glass_window_background_light</item>
         <item name="colorOnBackground">#1B1B22</item>
         <item name="colorOnSurface">#1B1B22</item>
         <item name="colorOnSurfaceVariant">#54505F</item>
         <item name="colorSurfaceVariant">#E7E4F2</item>
         <item name="colorSurfaceInverse">#1B2336</item>
         <item name="colorOnSurfaceInverse">#F2F5FA</item>
-        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Glass.Corner.ExtraSmall</item>
-        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Glass.Corner.Small</item>
-        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Glass.Corner.Medium</item>
-        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Glass.Corner.Large</item>
-        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Glass.Corner.ExtraLarge</item>
-        <item name="preferenceTheme">@style/AppTheme.PreferenceThemeOverlay.Glass</item>
     </style>
 
 </resources>

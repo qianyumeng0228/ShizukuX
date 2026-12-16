@@ -61,6 +61,7 @@ import af.shizuku.manager.app.ThemeHelper
 import af.shizuku.manager.firewall.PackageEnumerator
 import af.shizuku.manager.ui.compose.ShizukuIcon
 import af.shizuku.manager.utils.AppIconCache
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +81,7 @@ private data class LaunchApp(
  * platform would refuse to, because the shell user is allowed to. The manual half exists for the
  * case that has no app at all - a deep link, a settings screen, a broadcast-only action.
  */
-class IntentsActivity : ComponentActivity() {
+class IntentsActivity : GlassComposeActivity() {
 
     private var apps by mutableStateOf<List<LaunchApp>>(emptyList())
     private var loading by mutableStateOf(false)

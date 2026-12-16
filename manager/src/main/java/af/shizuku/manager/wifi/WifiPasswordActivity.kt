@@ -52,6 +52,7 @@ import af.shizuku.manager.R
 import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.app.ThemeHelper
 import af.shizuku.manager.ui.compose.ShizukuIcon
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,7 +66,7 @@ import kotlinx.coroutines.withContext
  * Without a root shell the store is unreadable, but the platform still lists the saved network
  * names, so the page degrades to SSID-only instead of failing outright.
  */
-class WifiPasswordActivity : ComponentActivity() {
+class WifiPasswordActivity : GlassComposeActivity() {
 
     private var networks by mutableStateOf<List<WifiNetwork>>(emptyList())
     private var withKeys by mutableStateOf(false)

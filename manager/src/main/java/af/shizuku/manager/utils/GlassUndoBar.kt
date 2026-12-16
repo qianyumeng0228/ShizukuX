@@ -74,7 +74,12 @@ object GlassUndoBar {
         })
         bar.addView(TextView(activity).apply {
             text = actionLabel
-            setTextColor(0xFFB9A7FF.toInt())
+            // Follow the resolved accent instead of a fixed violet.
+            setTextColor(
+                com.google.android.material.color.MaterialColors.getColor(
+                    activity, af.shizuku.manager.R.attr.colorPrimary, 0xFFB9A7FF.toInt()
+                )
+            )
             textSize = 15f
             isClickable = true
             setPadding(dp(16), dp(16), dp(16), dp(16))

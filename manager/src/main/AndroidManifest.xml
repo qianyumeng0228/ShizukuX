@@ -272,6 +272,14 @@
             android:exported="false"
             android:label="@string/modules_title" />
 
+        <!-- Phase 1 privileged toolbox: settings editor / app control / processes / QuickShell.
+             Every command runs through Shizuku.newProcess, so no extra permission is declared. -->
+        <activity
+            android:name=".tools.ToolsActivity"
+            android:exported="false"
+            android:label="@string/rsx_tools_title"
+            android:theme="@style/Theme" />
+
         <!-- Single-container shell: five destinations in one HorizontalPager with one floating bar.
              Not exported and not wired to the launcher yet; opened manually while the remaining
              pages migrate. No theme override: it has to inherit AppTheme, otherwise the XML page
@@ -282,6 +290,11 @@
 
         <activity
             android:name=".module.ModuleWebUiActivity"
+            android:exported="false"
+            android:label="@string/modules_open_webui" />
+
+        <activity
+            android:name=".module.AxeronWebUiActivity"
             android:exported="false"
             android:label="@string/modules_open_webui" />
 

@@ -22,9 +22,10 @@ object GlassSkin {
         val night = (activity.resources.configuration.uiMode and
                 Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         try {
-            activity.theme.applyStyle(
-                if (night) R.style.ThemeOverlay_Glass else R.style.ThemeOverlay_Glass_Light, true
-            )
+            // Same split as the AppActivity delegate: geometry, then the user's colour source,
+            // then glass surfaces. Applying the old all-in-one overlay here pinned these pages
+            // to violet even when the rest of the app followed the system colour.
+            GlassTheme.apply(activity.theme, night)
         } catch (e: Exception) {
             // A page whose theme refuses the overlay is no reason to crash; it just keeps its
             // stock colours, which is exactly the pre-glass behaviour.

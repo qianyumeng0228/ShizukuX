@@ -3,7 +3,6 @@ package af.shizuku.manager.hiding
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
@@ -68,6 +67,7 @@ import af.shizuku.manager.firewall.PackageEnumerator
 import af.shizuku.manager.ui.compose.ShizukuIcon
 import af.shizuku.manager.utils.AppIconCache
 import af.shizuku.manager.utils.ServiceStateReloader
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,7 +99,7 @@ data class SignalRow(
  * provider's answer, not this app's last request, and a switch that could not be written says so
  * instead of showing what did not happen.
  */
-class HidingActivity : ComponentActivity() {
+class HidingActivity : GlassComposeActivity() {
 
     private var available by mutableStateOf(false)
     private var loaded by mutableStateOf(false)

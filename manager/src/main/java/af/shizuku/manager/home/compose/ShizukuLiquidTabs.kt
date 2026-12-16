@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -38,7 +39,9 @@ fun ShizukuLiquidTabs(
 ) {
     val dark = isSystemInDarkTheme()
     val currentIndex = selectedIndex()
-    val activeTint = if (dark) Color(0xFF0091FF) else Color(0xFF0088FF)
+    // Accent comes from the resolved theme (dynamic system colour, custom accent or the glass
+    // violet fallback) instead of a hard-coded blue, so the bar follows the user's colour source.
+    val activeTint = MaterialTheme.colorScheme.primary
     val idleTint = if (dark) Color(0xB8FFFFFF) else Color(0xB8000000)
 
     LiquidBottomTabs(
@@ -46,6 +49,7 @@ fun ShizukuLiquidTabs(
         onTabSelected = onSelectTab,
         backdrop = backdrop,
         tabsCount = 6,
+        accentColor = activeTint,
         modifier = modifier
             .fillMaxWidth()
             .height(64.dp)

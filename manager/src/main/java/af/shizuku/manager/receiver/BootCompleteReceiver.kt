@@ -12,6 +12,7 @@ import af.shizuku.manager.database.RootCompatHelper
 import af.shizuku.manager.service.LockedBootStartService
 import af.shizuku.manager.service.WatchdogService
 import af.shizuku.manager.utils.ShizukuStateMachine
+import af.shizuku.manager.worker.AxeronBootWorker
 import af.shizuku.manager.worker.DeveloperRestoreWorker
 
 class BootCompleteReceiver : BroadcastReceiver() {
@@ -95,6 +96,11 @@ class BootCompleteReceiver : BroadcastReceiver() {
                     // no variant crashes the receiver, and log at warn (breadcrumb, not a billed Sentry event).
                     Timber.tag("BootCompleteReceiver").w(e, "Auto-start skipped (service not ready, e.g. direct boot)")
                 } finally {
+                    // Axeron plugins have their own boot lifecycle (post-fs-data, system.prop,
+                    // services, xbin). The worker waits for the binder, so enqueueing it next to
+                    // the server start is safe even while the server is still coming up.
+                    runCatching { AxeronBootWorker.enqueue(context) }
+                        .onFailure { Timber.tag("BootCompleteReceiver").w(it, "Axeron boot worker enqueue failed") }
                     pending.finish()
                 }
             }

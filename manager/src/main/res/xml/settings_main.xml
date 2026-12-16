@@ -33,6 +33,12 @@
             android:icon="@drawable/ic_bolt_24"
             android:fragment="af.shizuku.manager.settings.ShizukuExtraSettingsFragment" />
 
+        <Preference
+            android:key="nav_tools"
+            android:title="@string/rsx_tools_title"
+            android:summary="@string/rsx_tools_entry_summary"
+            android:icon="@drawable/ic_settings_suggest_24" />
+
         <af.shizuku.manager.settings.ExtraNavPreference
             android:key="nav_permission_level"
             android:title="@string/settings_permission_level_category_title"

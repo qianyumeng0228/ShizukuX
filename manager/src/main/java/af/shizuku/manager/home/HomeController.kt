@@ -525,7 +525,13 @@ class HomeController(
             bar.addView(android.widget.TextView(host).apply {
                 text = actionText
                 textSize = 15f
-                setTextColor(0xFFB9A7FF.toInt())
+                // Follow the resolved accent instead of a fixed violet, so dynamic colour and
+                // custom accents reach the action label too.
+                setTextColor(
+                    com.google.android.material.color.MaterialColors.getColor(
+                        bar, R.attr.colorPrimary, 0xFFB9A7FF.toInt()
+                    )
+                )
                 setPadding(dp(16), dp(14), dp(16), dp(14))
                 isClickable = true
                 setOnClickListener {

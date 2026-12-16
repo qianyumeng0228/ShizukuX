@@ -1,0 +1,15 @@
+Third-party binaries bundled under assets/axeron
+================================================
+
+BusyBox 1.36.1.1 (Magisk build), GPLv2
+  Source: https://github.com/topjohnwu/ndk-busybox
+          https://busybox.net
+
+resetprop (from Magisk), GPLv3
+  Source: https://github.com/topjohnwu/Magisk
+
+The binaries are redistributed from AxManager (Apache License 2.0), whose NOTICE lists the
+same components. They are copied per ABI into <axeron>/bin at runtime and never modified.
+
+WebUI helper modules under assets/axeron/webui (axeron.js, kernelsu.js) come from AxManager's
+manager assets (Apache License 2.0), which in turn carries KernelSU's kernelsu.js helper.

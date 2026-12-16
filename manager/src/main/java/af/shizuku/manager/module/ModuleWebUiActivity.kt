@@ -10,7 +10,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -46,6 +45,7 @@ import af.shizuku.manager.R
 import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.app.ThemeHelper
 import af.shizuku.manager.ui.compose.ShizukuIcon
+import af.shizuku.manager.utils.GlassComposeActivity
 import java.io.File
 
 /**
@@ -60,7 +60,7 @@ import java.io.File
  * WebUI networking; file:// pages only gain universal access under the same condition, so an
  * untrusted page cannot read across origins.
  */
-class ModuleWebUiActivity : ComponentActivity() {
+class ModuleWebUiActivity : GlassComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -2,7 +2,6 @@ package af.shizuku.manager.force_dark
 
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -64,6 +63,7 @@ import af.shizuku.manager.hiding.HidingWatchService
 import af.shizuku.manager.ui.compose.ShizukuIcon
 import af.shizuku.manager.utils.AppIconCache
 import af.shizuku.manager.utils.ServiceStateReloader
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,7 +89,7 @@ private data class ForceDarkApp(
  * actually changes pixels (and darkens the whole phone with it), and the old property switches are
  * offered separately for phones and apps that still answer them.
  */
-class ForceDarkActivity : ComponentActivity() {
+class ForceDarkActivity : GlassComposeActivity() {
 
     private var available by mutableStateOf(false)
     private var enabled by mutableStateOf(false)

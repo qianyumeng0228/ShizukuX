@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.app.ThemeHelper
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,7 +28,7 @@ import java.security.MessageDigest
  * 数据来自 `qianyumeng0228/shizukux-apps` 的 `apps.json`，安装走 [ApkInstaller] 的 Shizuku 静默通道，
  * 和模块商店共用同一套镜像回退思路（gh-proxy → jsDelivr → raw → github）。
  */
-class AppStoreActivity : ComponentActivity() {
+class AppStoreActivity : GlassComposeActivity() {
 
     private var state by mutableStateOf(AppStoreUiState())
     private var uploading by mutableStateOf(false)

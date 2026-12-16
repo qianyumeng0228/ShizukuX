@@ -209,7 +209,14 @@ public class BinderSender {
                     ShizukuService.sendBinderToManager(sShizukuService, userId);
                     return true;
                 }
-            } else if ((pi.requestedPermissions != null &&
+            }
+
+            // Do not make a denied MANAGER request fatal: the Drop-In flavor is the manager itself
+            // and registers its own ShizukuProvider, but it cannot hold xyz.shizuku.extra.permission
+            // .MANAGER unless the Extra flavor (the permission's definer) also happens to be
+            // installed. Fall through to the provider path so a standalone Drop-In still receives
+            // the binder instead of showing "service not running" forever.
+            if ((pi.requestedPermissions != null &&
                         (ArraysKt.contains(pi.requestedPermissions, PERMISSION) ||
                          ArraysKt.contains(pi.requestedPermissions, PERMISSION_LEGACY) ||
                          ArraysKt.contains(pi.requestedPermissions, PERMISSION_ORIGINAL)))

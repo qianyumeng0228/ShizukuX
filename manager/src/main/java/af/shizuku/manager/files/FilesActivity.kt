@@ -61,6 +61,7 @@ import af.shizuku.manager.R
 import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.app.ThemeHelper
 import af.shizuku.manager.ui.compose.ShizukuIcon
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -82,7 +83,7 @@ private data class Preview(
  * Everything below `/data` needs the Shizuku user to read, which is why this belongs here rather
  * than in a normal file picker: it is the same privilege the rest of the app already holds.
  */
-class FilesActivity : ComponentActivity() {
+class FilesActivity : GlassComposeActivity() {
 
     private var path by mutableStateOf(FileManager.SHORTCUTS[1])
     private var entries by mutableStateOf<List<FileEntry>>(emptyList())

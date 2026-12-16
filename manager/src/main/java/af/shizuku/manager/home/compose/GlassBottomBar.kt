@@ -114,7 +114,9 @@ fun GlassBottomBar(
     val pillShape = ContinuousCapsule
     val fill = if (dark) Color(0xD9121212) else Color(0xE6FAFAFA)
     val stroke = if (dark) Color(0x24FFFFFF) else Color(0x14000000)
-    val activeTint = if (dark) Color(0xFF0091FF) else Color(0xFF0088FF)
+    // Follow the resolved theme accent (system dynamic colour / custom accent / glass violet)
+    // instead of a hard-coded blue.
+    val activeTint = MaterialTheme.colorScheme.primary
     val idleTint = if (dark) Color(0xB8FFFFFF) else Color(0xB8000000)
 
     // Springy but critically damped: overshoot reads as "liquid", a bounce reads as a toy.

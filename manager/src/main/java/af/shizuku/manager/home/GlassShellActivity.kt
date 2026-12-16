@@ -20,7 +20,9 @@ import af.shizuku.manager.home.compose.rememberGlassBackdropLayer
 import af.shizuku.manager.management.AppsController
 import af.shizuku.manager.management.AppsPage
 import af.shizuku.manager.ktx.toHtml
-import af.shizuku.manager.module.AdbModule
+import af.shizuku.manager.module.AdbModuleEntry
+import af.shizuku.manager.module.AxeronModuleEntry
+import af.shizuku.manager.module.ModuleEntry
 import af.shizuku.manager.module.ModulesController
 import af.shizuku.manager.module.ModulesScreen
 import af.shizuku.manager.settings.SettingsController
@@ -139,7 +141,7 @@ open class GlassShellActivity : af.shizuku.core.ui.AppActivity(),
 
     private val moduleInstallLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-            if (uri != null) modulesCtl.install(uri)
+            if (uri != null) modulesCtl.askInstall(uri)
         }
 
     private val exportLauncher =
@@ -304,7 +306,15 @@ open class GlassShellActivity : af.shizuku.core.ui.AppActivity(),
         androidx.compose.runtime.LaunchedEffect(pagerState) {
             androidx.compose.runtime.snapshotFlow { pagerState.settledPage }.collect { page ->
                 if (page == 0) homeCtl.adapter.updateData()
-                else LiquidGlassBackdropHolder.setScrolling(false)
+                // The module list is the only page whose second backend lives outside the app
+                // (Axeron's directory). Re-scan when the page settles, not only when the
+                // activity resumes: the first refresh can run before the binder is delivered.
+                if (page == GlassTabs.INDEX_MODULES) {
+                    modulesCtl.refresh()
+                    LiquidGlassBackdropHolder.setScrolling(false)
+                } else if (page != 0) {
+                    LiquidGlassBackdropHolder.setScrolling(false)
+                }
             }
         }
         val glass = ShizukuSettings.isGlassUi()
@@ -455,10 +465,16 @@ open class GlassShellActivity : af.shizuku.core.ui.AppActivity(),
                     )
                 }
 
-                if (glass && lensActive && !glassScrolling) {
+                if (glass && lensActive) {
                     // Use the upstream component itself here. Its DampedDragAnimation owns the
                     // horizontal drag, the 64dp tray and the moving 56dp lens, so there is no
                     // parent pointerInput competing with six icon clickables any more.
+                    //
+                    // Keep this tray for the whole scroll, not just the idle state: swapping to
+                    // GlassBottomBar while the list moves changed the height and the highlight
+                    // geometry mid-gesture, which read as the bar "deforming" when swiping down.
+                    // The tray only samples backgroundBackdrop, so scrolling no longer drags a
+                    // blurred copy of the list into it.
                     ShizukuLiquidTabs(
                         // Pass the state read itself, not its current Int. LiquidBottomTabs
                         // collects this inside snapshotFlow; a captured value would freeze the
@@ -568,7 +584,12 @@ open class GlassShellActivity : af.shizuku.core.ui.AppActivity(),
     @Composable
     private fun ModulesPage() {
         ModulesScreen(
-            modules = modulesCtl.modules,
+            modules = modulesCtl.visibleModules,
+            totalCount = modulesCtl.modules.size,
+            adbCount = modulesCtl.adbCount,
+            axeronCount = modulesCtl.axeronCount,
+            filter = modulesCtl.filter,
+            axeronWarning = modulesCtl.axeronWarning,
             health = modulesCtl.health,
             healthChecked = modulesCtl.healthChecked,
             trustedIds = modulesCtl.trustedIds,
@@ -577,29 +598,43 @@ open class GlassShellActivity : af.shizuku.core.ui.AppActivity(),
             checking = modulesCtl.checking,
             busyModule = modulesCtl.busyModule,
             serviceRunning = modulesCtl.serviceRunning(),
+            axeronServices = modulesCtl.axeronServices,
             message = modulesCtl.message,
             output = modulesCtl.output,
             pendingDelete = modulesCtl.pendingDelete,
             onBack = {},
             showBack = false,
             onSelectTab = {},
+            onFilterChange = { modulesCtl.selectFilter(it) },
             onInstall = {
                 moduleInstallLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
             },
-            onCheck = { modulesCtl.checkHealth() },
+            onCheck = { modulesCtl.refreshAndCheck() },
             onToggle = { modulesCtl.toggle(it) },
-            onTrust = { module: AdbModule, trusted: Boolean -> modulesCtl.setTrusted(module, trusted) },
+            onTrust = { module: ModuleEntry, trusted: Boolean -> modulesCtl.setTrusted(module, trusted) },
             onRunAction = { modulesCtl.runScript(it, isService = false) },
             onRunService = { modulesCtl.runScript(it, isService = true) },
+            onToggleAxeronService = { (it as? AxeronModuleEntry)?.let(modulesCtl::toggleService) },
+            onShowAxeronLog = { (it as? AxeronModuleEntry)?.let(modulesCtl::showServiceLog) },
+            onRunAxeronPostFsData = { (it as? AxeronModuleEntry)?.let(modulesCtl::runPostFsData) },
+            onApplyAxeronSystemProp = { (it as? AxeronModuleEntry)?.let(modulesCtl::applySystemProp) },
+            onShowAxeronDiagnostics = { (it as? AxeronModuleEntry)?.let(modulesCtl::showDiagnostics) },
+            onOpenAxeronWebUi = { entry ->
+                (entry as? AxeronModuleEntry)?.let {
+                    startActivity(af.shizuku.manager.module.AxeronWebUiActivity.intent(this, it.plugin))
+                }
+            },
             onOpenWebUi = { module ->
-                module.webRoot?.let {
-                    startActivity(af.shizuku.manager.module.ModuleWebUiActivity.intent(this, module))
+                val adb = (module as? AdbModuleEntry)?.module
+                if (adb?.webRoot != null) {
+                    startActivity(af.shizuku.manager.module.ModuleWebUiActivity.intent(this, adb))
                 }
             },
             onDelete = { modulesCtl.askDelete(it) },
+            onToggleRemove = { modulesCtl.delete(it) },
             onDismissMessage = { modulesCtl.dismissMessage() },
             onDismissOutput = { modulesCtl.dismissOutput() },
-            onConfirmDelete = { modulesCtl.delete(it) },
+            onConfirmDelete = { entry, alsoOther -> modulesCtl.delete(entry, alsoOther) },
             onCancelDelete = { modulesCtl.cancelDelete() },
             onOpenStore = {
                 startActivity(
@@ -612,6 +647,43 @@ open class GlassShellActivity : af.shizuku.core.ui.AppActivity(),
             showTabBar = false,
             catalogLocalization = modulesCtl.catalogLocalization
         )
+
+        modulesCtl.pendingInstall?.let {
+            val bothAllowed = modulesCtl.canInstallToBothWorlds()
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { modulesCtl.cancelInstall() },
+                title = {
+                    androidx.compose.material3.Text(
+                        androidx.compose.ui.res.stringResource(R.string.modules_install_scope_title)
+                    )
+                },
+                text = {
+                    androidx.compose.material3.Text(
+                        androidx.compose.ui.res.stringResource(
+                            if (bothAllowed) R.string.modules_install_scope_message
+                            else R.string.modules_install_scope_single
+                        )
+                    )
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(
+                        onClick = { modulesCtl.confirmInstall(true) },
+                        enabled = bothAllowed
+                    ) {
+                        androidx.compose.material3.Text(
+                            androidx.compose.ui.res.stringResource(R.string.modules_install_both)
+                        )
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(onClick = { modulesCtl.confirmInstall(false) }) {
+                        androidx.compose.material3.Text(
+                            androidx.compose.ui.res.stringResource(R.string.modules_install_current)
+                        )
+                    }
+                }
+            )
+        }
     }
 
     @Composable

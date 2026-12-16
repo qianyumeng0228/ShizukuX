@@ -53,13 +53,21 @@ class ActivityManagerPlusImpl : IActivityManagerExtra.Stub() {
 
     private fun callingUserId() = UserHandleCompat.getUserId(Binder.getCallingUid())
 
-    override fun deepForceStop(packageName: String?): Boolean {
+    override fun deepForceStop(packageName: String?): Boolean =
+        deepForceStop(packageName, callingUserId())
+
+    /**
+     * Force-stop [packageName] in [userId]. The public AIDL method can only target the caller's
+     * user; `am force-stop --user N` needs the explicit user id, otherwise a work-profile package
+     * would be looked up in the owner profile and silently left running.
+     */
+    fun deepForceStop(packageName: String?, userId: Int): Boolean {
         if (packageName == null) return false
         return try {
-            rikka.hidden.compat.ActivityManagerApis.forceStopPackageNoThrow(packageName, callingUserId())
+            rikka.hidden.compat.ActivityManagerApis.forceStopPackageNoThrow(packageName, userId)
             true
         } catch (e: Exception) {
-            Log.w(TAG, "deepForceStop failed for $packageName", e)
+            Log.w(TAG, "deepForceStop failed for $packageName (user $userId)", e)
             false
         }
     }

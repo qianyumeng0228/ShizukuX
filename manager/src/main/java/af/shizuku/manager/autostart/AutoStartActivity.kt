@@ -2,7 +2,6 @@ package af.shizuku.manager.autostart
 
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -63,6 +62,7 @@ import af.shizuku.manager.firewall.PackageEnumerator
 import af.shizuku.manager.ui.compose.ShizukuIcon
 import af.shizuku.manager.utils.AppIconCache
 import af.shizuku.manager.utils.ServiceStateReloader
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -91,7 +91,7 @@ private data class AutoStartApp(
  * op itself. Both are read back from the platform instead of being remembered, so a list that
  * another tool also writes stays true.
  */
-class AutoStartActivity : ComponentActivity() {
+class AutoStartActivity : GlassComposeActivity() {
 
     private var available by mutableStateOf(false)
     private var gateOn by mutableStateOf(true)

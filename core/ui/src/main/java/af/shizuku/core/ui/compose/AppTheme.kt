@@ -154,8 +154,33 @@ fun isGlassTheme(context: Context): Boolean {
     return context.theme.resolveAttribute(id, tv, true) && tv.data != 0
 }
 
+private fun glassScheme(context: Context, dark: Boolean): ColorScheme {
+    val glass = glassSurfaceScheme(dark)
+    val accent = androidColorScheme(context, dark)
+    // Keep the glass surfaces/backdrop but take the accent from the Activity theme, which
+    // GlassComposeActivity has already resolved to the system dynamic colour or custom accent.
+    return glass.copy(
+        primary = accent.primary,
+        onPrimary = accent.onPrimary,
+        primaryContainer = accent.primaryContainer,
+        onPrimaryContainer = accent.onPrimaryContainer,
+        secondary = accent.secondary,
+        onSecondary = accent.onSecondary,
+        secondaryContainer = accent.secondaryContainer,
+        onSecondaryContainer = accent.onSecondaryContainer,
+        tertiary = accent.tertiary,
+        onTertiary = accent.onTertiary,
+        tertiaryContainer = accent.tertiaryContainer,
+        onTertiaryContainer = accent.onTertiaryContainer,
+        error = accent.error,
+        onError = accent.onError,
+        errorContainer = accent.errorContainer,
+        onErrorContainer = accent.onErrorContainer,
+    )
+}
+
 /** Icon tone used by the glass skin for single-colour glyphs (matches the manager overlays). */
-private fun glassScheme(dark: Boolean): ColorScheme = if (dark) {
+private fun glassSurfaceScheme(dark: Boolean): ColorScheme = if (dark) {
     darkColorScheme(
         primary = Color(0xFFB9A7FF), onPrimary = Color(0xFF201639),
         primaryContainer = Color(0xFF3A2C70), onPrimaryContainer = Color(0xFFE7DEFF),
@@ -219,7 +244,7 @@ fun AppTheme(
     val context = LocalContext.current
     val themeGlass = isGlassTheme(context)
     var colorScheme = remember(context, darkTheme, themeVersion, forceGlass) {
-        if (forceGlass && !themeGlass) glassScheme(darkTheme) else androidColorScheme(context, darkTheme)
+        if (forceGlass && !themeGlass) glassScheme(context, darkTheme) else androidColorScheme(context, darkTheme)
     }
 
     // Belt-and-suspenders: ThemeOverlay.Black (applied via onApplyUserThemeResource) already

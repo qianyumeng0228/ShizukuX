@@ -44,12 +44,13 @@ import af.shizuku.manager.R
 import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.app.ThemeHelper
 import af.shizuku.manager.ui.compose.ShizukuIcon
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The device facts, one page, read once per visit. */
-class DeviceInfoActivity : ComponentActivity() {
+class DeviceInfoActivity : GlassComposeActivity() {
 
     private var sections by mutableStateOf<List<InfoSection>>(emptyList())
     private var loading by mutableStateOf(false)

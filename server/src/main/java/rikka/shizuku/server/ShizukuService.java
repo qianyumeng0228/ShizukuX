@@ -2036,10 +2036,36 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             // Backporting: Native Acceleration for regular apps
             if (baseCmd.equals("am") && cmd.length >= 3) {
                 if (cmd[1].equals("force-stop")) {
-                    String pkg = cmd[2];
-                    LOGGER.i("Plus Optimization: am force-stop " + pkg + " via ActivityManagerPlus");
-                    if (activityManagerExtra.deepForceStop(pkg)) {
-                        return mockSuccess(cmd, env, dir, "am force-stop executed via ActivityManagerExtra");
+                    // `am force-stop [--user <id>|current] <package>` — the package is NOT always
+                    // cmd[2]. The old code passed "--user" itself to deepForceStop(), which accepted
+                    // the nonexistent package, returned true and then ghosted a successful exit 0.
+                    // That is why force-stop looked like it worked while the app kept running.
+                    String pkg = null;
+                    int forceStopUser = UserHandleCompat.getUserId(Binder.getCallingUid());
+                    for (int i = 2; i < cmd.length; i++) {
+                        String arg = cmd[i];
+                        if (arg.equals("--user")) {
+                            if (i + 1 < cmd.length) {
+                                String value = cmd[i + 1];
+                                if (!"current".equals(value)) {
+                                    try {
+                                        forceStopUser = Integer.parseInt(value);
+                                    } catch (NumberFormatException ignored) {
+                                        // Keep the caller's user for malformed values.
+                                    }
+                                }
+                                i++;
+                            }
+                        } else if (!arg.startsWith("-")) {
+                            pkg = arg;
+                            break;
+                        }
+                    }
+                    if (pkg != null && pkg.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) {
+                        LOGGER.i("Plus Optimization: am force-stop " + pkg + " user=" + forceStopUser + " via ActivityManagerPlus");
+                        if (activityManagerExtra.deepForceStop(pkg, forceStopUser)) {
+                            return mockSuccess(cmd, env, dir, "am force-stop executed via ActivityManagerExtra");
+                        }
                     }
                 } else if (cmd[1].equals("freeze") || cmd[1].equals("suspend")) {
                     String pkg = cmd[2];

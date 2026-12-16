@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -53,6 +52,7 @@ import af.shizuku.manager.ShizukuSettings
 import af.shizuku.manager.app.ThemeHelper
 import af.shizuku.manager.hiding.HidingWatchService
 import af.shizuku.manager.utils.AppIconCache
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +67,7 @@ import kotlinx.coroutines.withContext
  * MANAGE_USERS，因此走「从当前用户卸载、`-k` 保留数据」：包从 user 0 摘掉后桌面图标消失，
  * 数据目录保留；关闭开关时用安装时留存的 APK 装回。两条路径的文案不同，避免误导。
  */
-class AppSettingsActivity : ComponentActivity() {
+class AppSettingsActivity : GlassComposeActivity() {
 
     companion object {
         const val EXTRA_PACKAGE = "extra_package"

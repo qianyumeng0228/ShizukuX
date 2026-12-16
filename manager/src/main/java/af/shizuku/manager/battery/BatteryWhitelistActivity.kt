@@ -2,7 +2,6 @@ package af.shizuku.manager.battery
 
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -63,6 +62,7 @@ import af.shizuku.manager.firewall.PackageEnumerator
 import af.shizuku.manager.ui.compose.ShizukuIcon
 import af.shizuku.manager.utils.AppIconCache
 import af.shizuku.manager.utils.ServiceStateReloader
+import af.shizuku.manager.utils.GlassComposeActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -88,7 +88,7 @@ private data class BatteryApp(
  * in the background. Nothing is remembered locally - the switches are read back from the platform
  * after every write, so a list edited from the system settings or another tool stays true.
  */
-class BatteryWhitelistActivity : ComponentActivity() {
+class BatteryWhitelistActivity : GlassComposeActivity() {
 
     private var available by mutableStateOf(false)
     private var apps by mutableStateOf<List<BatteryApp>>(emptyList())
